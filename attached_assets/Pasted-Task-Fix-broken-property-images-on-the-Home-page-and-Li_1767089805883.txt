@@ -1,0 +1,138 @@
+Task: Fix broken property images on the Home page and Listings page. Property cards are rendering but images are missing or showing broken icons.
+
+❗ Root Cause (identify & fix)
+
+Property image paths are invalid or missing
+
+Images are not located inside /public
+
+Listings data does not contain valid image URLs
+
+No fallback image is implemented
+
+✅ REQUIRED FIXES (DO ALL)
+1️⃣ Correct Image Storage & Path Usage
+
+Create this directory:
+
+/public/images/properties/
+
+
+ALL property images must be stored there
+
+Images MUST be referenced using absolute paths starting with /images/...
+
+❌ DO NOT use:
+
+../assets/image.jpg
+image.jpg
+src/assets/image.jpg
+
+
+✅ MUST use:
+
+/images/properties/example.jpg
+
+2️⃣ Generate & Add Missing Property Images
+
+If images do not exist, generate professional real estate images and save them in:
+
+/public/images/properties/
+
+
+Generate and name these files exactly:
+
+residential-luxury.jpg
+commercial-office.jpg
+industrial-warehouse.jpg
+property-fallback.jpg
+
+
+Image generation prompts:
+
+Residential
+
+Luxury residential apartment complex in Kigali, modern architecture, daylight, professional real estate photography, high resolution
+
+
+Commercial
+
+Modern commercial office building in Kigali CBD, glass facade, corporate real estate photography, high resolution
+
+
+Industrial
+
+Large industrial warehouse in Kigali industrial zone, logistics facility, wide angle, professional real estate photography
+
+
+Fallback
+
+Modern real estate placeholder image, clean neutral background, professional corporate style
+
+3️⃣ Update Listings Data (MANDATORY)
+
+Ensure every property object includes a valid image field.
+
+Example structure (must match):
+
+{
+  id: 1,
+  title: "Luxury Residential Complex",
+  type: "Residential",
+  status: "Sold",
+  price: "$150,000",
+  location: "Kaciru, Kigali",
+  size: "3 Bedrooms",
+  image: "/images/properties/residential-luxury.jpg"
+}
+
+
+NO property should have:
+
+empty image
+
+null image
+
+missing image field
+
+4️⃣ Add Image Fallback Protection (CRITICAL)
+
+Update the PropertyCard image component:
+
+<img
+  src={property.image || "/images/properties/property-fallback.jpg"}
+  alt={property.title}
+  onError={(e) => {
+    e.target.src = "/images/properties/property-fallback.jpg";
+  }}
+  className="w-full h-full object-cover"
+/>
+
+
+This ensures:
+
+No broken images
+
+Cards always display professionally
+
+5️⃣ Verify Pages Affected
+
+Confirm images load correctly on:
+
+✅ Home → Featured Properties
+
+✅ Listings page
+
+✅ Search results
+
+✅ Mobile view
+
+6️⃣ Final Check
+
+Clear cache & restart dev server
+
+Reload page
+
+Confirm NO broken image icons
+
+Confirm images load instantly

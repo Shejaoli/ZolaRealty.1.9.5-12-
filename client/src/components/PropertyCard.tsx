@@ -11,7 +11,7 @@ interface PropertyCardProps {
 
 export function PropertyCard({ listing }: PropertyCardProps) {
   const images = listing.images as string[];
-  const mainImage = images && images.length > 0 ? images[0] : "https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80";
+  const mainImage = images && images.length > 0 ? images[0] : "/images/properties/property-fallback.jpg";
 
   return (
     <Card className="overflow-hidden group flex flex-col h-full border-border/50 hover:border-primary/20 hover:-translate-y-1">
@@ -21,6 +21,9 @@ export function PropertyCard({ listing }: PropertyCardProps) {
         <img 
           src={mainImage} 
           alt={listing.title}
+          onError={(e) => {
+            e.currentTarget.src = "/images/properties/property-fallback.jpg";
+          }}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
         <Badge className="absolute top-4 right-4 z-20 bg-accent hover:bg-accent/90">

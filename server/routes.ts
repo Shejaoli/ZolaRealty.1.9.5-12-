@@ -106,6 +106,25 @@ export async function registerRoutes(
 
 async function seedDatabase() {
   const listings = await storage.getListings();
+  
+  // Update existing listings to use new image paths if they match titles
+  // This ensures fixed images for the demo content
+  for (const listing of listings) {
+    if (listing.title === "Prime Industrial Warehouse in Masoro") {
+      await storage.updateListing(listing.id, { 
+        images: ["/images/properties/industrial-warehouse.jpg"] 
+      });
+    } else if (listing.title === "Commercial Office Space in CBD") {
+      await storage.updateListing(listing.id, { 
+        images: ["/images/properties/commercial-office.jpg"] 
+      });
+    } else if (listing.title === "Luxury Residential Complex") {
+      await storage.updateListing(listing.id, { 
+        images: ["/images/properties/residential-luxury.jpg"] 
+      });
+    }
+  }
+
   if (listings.length === 0) {
     await storage.createListing({
       title: "Prime Industrial Warehouse in Masoro",
@@ -114,7 +133,7 @@ async function seedDatabase() {
       location: "Masoro, Kigali",
       price: "$12/sqm",
       size: "2000 sqm",
-      images: ["@assets/demo-house-1.jpg"],
+      images: ["/images/properties/industrial-warehouse.jpg"],
       features: ["High Ceilings", "Loading Docks", "Security", "Parking"],
       isFeatured: true,
       status: "available"
@@ -126,7 +145,7 @@ async function seedDatabase() {
       location: "CBD, Kigali",
       price: "$25/sqm",
       size: "500 sqm",
-      images: ["@assets/demo-house-2.jpg"],
+      images: ["/images/properties/commercial-office.jpg"],
       features: ["AC", "Elevator", "Generator", "Fiber Internet"],
       isFeatured: true,
       status: "available"
@@ -138,7 +157,7 @@ async function seedDatabase() {
       location: "Kaciru, Kigali",
       price: "$150,000",
       size: "3 Bedroom",
-      images: ["@assets/demo-house-3.jpg"],
+      images: ["/images/properties/residential-luxury.jpg"],
       features: ["Pool", "Gym", "Garden", "Security"],
       isFeatured: false,
       status: "sold"
