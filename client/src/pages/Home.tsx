@@ -2,7 +2,7 @@ import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { PropertyCard } from "@/components/PropertyCard";
 import { useListings } from "@/hooks/use-listings";
-import { ArrowRight, CheckCircle2, Factory, Building, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, Factory, Building, ShieldCheck, Phone } from "lucide-react";
 import { Link } from "wouter";
 import skylineImg from "@assets/skyline-banner.jpg";
 import marketingImg from "@assets/marketing-banner.jpg";
