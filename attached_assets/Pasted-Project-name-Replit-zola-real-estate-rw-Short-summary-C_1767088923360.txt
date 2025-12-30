@@ -1,0 +1,251 @@
+Project name (Replit): zola-real-estate-rw
+
+Short summary
+Create a modern, mobile-first, production-ready website (React + Tailwind CSS) hosted in a Replit project that presents Zola Real Estate Consultancy Rwanda Ltd as a professional, women-owned industrial & commercial real estate advisory firm led by Marine Ndisanze (CEO). The site must be fast, accessible, SEO optimized, and wired to a simple backend for property listings and contact form submissions (use Firebase or a lightweight serverless service). Include the uploaded images (paths below) in appropriate places and generate additional, branded images as described.
+
+Uploaded images to include (use exactly these asset paths in the repo):
+
+CEO portrait / headshot: /mnt/data/7ff8a2b3-3da0-4b41-896e-7681f97f3394.png
+
+Marketing/banner with Marine (call-to-discuss): /mnt/data/543842972_17903413548251680_5450379855600548726_n.jpg
+
+Liabilities vs Assets collage: /mnt/data/574642089_17909968401251680_258967390101161413_n.jpg
+
+“Start your real estate journey” skyline banner: /mnt/data/584401149_17848372689607491_6827897083461358117_n.jpg
+
+Technical stack & project structure
+
+Use React (create-react-app or Vite) + Tailwind CSS for styling.
+
+Use React Router for routes.
+
+Use a headless CMS or Firebase Firestore to store listings and contact form messages (Firebase recommended for speed on Replit).
+
+Use SendGrid / Mailgun (or Firebase Cloud Function) to send enquiry emails from the contact form (store API keys as Replit secrets / env vars).
+
+Create components: Navbar, Hero, Services, Industries (Industrial Portfolio), PropertySearch, PropertyCard, About, Team, Testimonials, Blog/Insights, ContactForm, Footer, Admin (basic).
+
+Use lazy loading and srcset (responsive images) + WebP conversion for uploaded images.
+
+Add sitemap.xml generator and robots.txt.
+
+Add SEO meta tags and Open Graph tags (dynamically for each property/listing). Provide sample meta descriptions and titles.
+
+Add Google Analytics / GA4 and optional Microsoft Clarity (env var toggles).
+
+Accessibility: keyboard navigable, alt text for every image, contrast checks, ARIA labels for form fields, and proper heading hierarchy.
+
+Pages & content (required)
+
+Homepage
+
+Hero: large headline, subheadline, primary CTA (“Request Consultation”), secondary CTA (“View Industrial Listings”). Use /mnt/data/5844... skyline banner or generated Kigali skyline as hero background, with overlay.
+
+Short intro paragraph describing Zola’s mission and value proposition (women-owned, industrial real estate & investment advisory).
+
+Trust row: “Women-owned”, “Inclusive (LGBTQ+ friendly)”, “Local market expertise”.
+
+Services overview cards linking to Services page.
+
+Featured industrial property thumbnails with quick details and “View” CTA.
+
+Quick contact block with click-to-call and email links.
+
+Services
+
+Detailed service sections: Industrial Real Estate, Commercial & Strategic Advisory, Property Sales & Leasing, Real Estate Consultancy & Investment Guidance, Land Acquisition & Due Diligence, Real Estate & Travel Consulting.
+
+Each service: short description, process steps, who it’s for, CTA to request a quote.
+
+Properties / Listings
+
+Search and filter (city district, property type, size, price range).
+
+Property detail page: gallery (use uploaded images for appropriate demo listings), description, amenities, location map, contact agent CTA.
+
+Admin interface to add and edit listings (protected by a basic auth or Firebase rules).
+
+About / Team
+
+CEO profile: Marine Ndisanze, CEO & Real Estate Consultant — include the portrait /mnt/data/7ff8a2b3-3da0-4b41-896e-7681f97f3394.png.
+
+Company story, brand values (integrity, expertise, inclusion).
+
+Addresses: KN 4 Ave, Kigali and KK 559 St, Kigali with embedded Google Map.
+
+Opening hours and “Identifies as women-owned / LGBTQ+ friendly” tagline.
+
+Contact
+
+Contact form (name, email, phone, message, property interest dropdown). On submit: store in Firestore and send email to primary contact email(s).
+
+Primary contact numbers and emails:
+
+Phone: +250 783 690 402 (click-to-call: tel:+250783690402)
+
+Email 1: ndisanzemarine@gmail.com
+
+Email 2 (alternate): realestatetrainingcenter1@gmail.com
+
+Social links: LinkedIn (company page).
+
+Blog / Insights
+
+Post listing for market reports, industrial investment guides, and “Liabilities vs Assets” content (use /mnt/data/5746... assets image as a blog image example).
+
+Footer
+
+Contact recap, quick nav, legal/privacy, small sitemap, and social links.
+
+Design & Brand
+
+Colors: primary navy/royal blue, accent orange/burnt orange (match the orange blazer from the marketing image), neutral background whites and greys.
+
+Typography: professional sans-serif (e.g., Inter or Poppins).
+
+Clean card grid layout, large CTAs, modern iconography.
+
+Use the uploaded marketing/banner /mnt/data/5438... as a key brand asset on the homepage and marketing sections.
+
+Use the liabilities/assets image /mnt/data/5746... on blog/education area (e.g., article titled “Assets vs Liabilities: Real Estate as Wealth”).
+
+Image handling (critical)
+
+Import the four uploaded images into /public/assets/ and use them as follows:
+
+/mnt/data/5844... — homepage hero / banner background.
+
+/mnt/data/5438... — “Call me to discuss” marketing block and About highlight.
+
+/mnt/data/7ff8... — CEO portrait on About and Team page.
+
+/mnt/data/5746... — blog post / infographic image for educational content.
+
+Ensure alt attributes are descriptive:
+
+Example alt text: “Marine Ndisanze, CEO of Zola Real Estate Consultancy Rwanda Ltd, portrait”
+
+Example alt text: “Kigali skyline and Zola Real Estate Consultancy invitation to register”
+
+Create srcset and lazy-load images. Generate WebP fallbacks.
+
+Auto-generate Open Graph images (1200×630) including the company name and logo for social sharing (use uploaded banner as base).
+
+Generate additional images (AI)
+Create these generated images (put outputs in /public/assets/generated/) — also include the prompt used for each so they can be reproduced:
+
+Kigali Industrial District Hero
+
+Prompt: “High-resolution panoramic photograph of Kigali industrial district at sunrise, modern warehouses and logistics hubs, clean composition, slightly desaturated, professional real estate marketing style, 3840×1600.”
+
+Use as alternative hero background and property listing hero.
+
+Industrial Property Thumbnails
+
+Prompt: “Photorealistic exterior of a modern warehouse/logistics hub in Rwanda, wide angle, clear signage area, daylight, 1200×800.”
+
+Office & Mixed-use Interiors
+
+Prompt: “Bright, modern office interior with open floor plan and meeting rooms, high-end finishes, photorealistic, 1200×800.”
+
+Brand Icons & Infographics
+
+Prompt: “Set of flat vector icons for real estate: warehouse, handshake, land plot, magnifying glass, map pin, clipboard. Colors: navy + orange. Transparent background, 512×512 PNG.”
+
+Social / Blog Feature Images
+
+Prompt: “Stylized image: ‘Assets vs Liabilities’ infographic for real estate, split layout with car (liability) and modern house (asset), bold typography, clean corporate look, 1200×630.”
+
+Performance & SEO
+
+Ensure Lighthouse performance > 90 where possible.
+
+Add structured data (schema.org/Organization, LocalBusiness, Offer for listings).
+
+Add meta title and description templates. Example home meta:
+
+Title: Zola Real Estate Consultancy Rwanda Ltd — Industrial & Investment Property Experts, Kigali
+
+Description: Zola Real Estate Consultancy — women-owned industrial & commercial real estate advisor in Kigali. Leasing, sales, investment guidance, land acquisition & due diligence. Contact +250 783 690 402.
+
+Pre-generate a sitemap.xml and robots.txt.
+
+Provide instructions to set up Google Search Console & submit sitemap.
+
+Forms & security
+
+Protect admin routes and CMS with simple auth (Firebase Auth or .env password).
+
+Implement reCAPTCHA v3 on forms (env var to enable).
+
+Validate and sanitize inputs server-side.
+
+Store API keys in Replit secrets.
+
+Deployment on Replit
+
+Include a run script in package.json and Replit replit.nix or standard Replit setup that starts the dev server.
+
+Provide instructions for production build: npm run build and static hosting (Replit static or export to Vercel/Netlify).
+
+Include a README with setup steps (install, env vars, firebase setup, add SendGrid key, deploy).
+
+Admin / future features (optional but include structure)
+
+Admin dashboard to add/edit properties, view leads, export CSV of leads.
+
+Simple CMS for blog posts (Firestore or Markdown files).
+
+Multi-language support structure for English and Kinyarwanda (i18n ready).
+
+Sample copy excerpts to include
+
+Hero headline: ZOLA — Industrial Real Estate & Investment Advisors in Rwanda
+
+Subtitle: We help investors, developers and businesses secure strategic industrial and commercial property in Kigali and beyond.
+
+CTA: Request Consultation | View Listings
+
+Short About paragraph: Zola Real Estate Consultancy Rwanda Ltd is a women-owned industrial and commercial real estate advisory firm led by Marine Ndisanze. We offer market-leading expertise, transparent transactions and end-to-end support for investors and companies operating in Rwanda.
+
+Testing & QA
+
+Provide a checklist: mobile responsiveness, form submissions, email notifications, map loading, image load times, accessibility audit (aXe), SEO checks.
+
+Provide sample test data for 6 demo property listings (industrial, warehouse, office, land) and 2 demo testimonials.
+
+Image generation prompts (copyable)
+(Place outputs in /public/assets/generated/ and attach resulting filenames in the site builder)
+
+Kigali Industrial District Hero:
+
+Photorealistic panoramic photo of Kigali industrial district at sunrise. Modern warehouses and logistics hubs, clear sky, wide composition suitable for website hero, professional real estate marketing aesthetic, 3840x1600.
+
+
+Modern Warehouse Exterior (thumbnail):
+
+Photorealistic exterior of a modern warehouse/logistics hub in East Africa, clear daylight, signage space, 1200x800.
+
+
+Office Interior:
+
+Bright, contemporary office interior with open plan, glass meeting room, natural light — corporate real estate photography look, 1200x800.
+
+
+Assets vs Liabilities Blog Graphic:
+
+Split graphic: left side white luxury SUV labeled "Liabilities", right side modern suburban house labeled "Assets", clean corporate infographic style, 1200x630.
+
+
+Icon set:
+
+Flat vector icons in navy and orange: warehouse, handshake, land parcel, magnifying glass, map pin, clipboard; transparent background, 512x512 PNG.
+
+
+Deliverables
+
+A runnable Replit project repo (zola-real-estate-rw) with source code, README, and environment setup.
+
+A deployed public URL (or clear deploy instructions).
+
+A brief handover doc explaining how to edit listings, add images, and change contact info.
