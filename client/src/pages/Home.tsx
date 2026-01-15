@@ -4,7 +4,7 @@ import { PropertyCard } from "@/components/PropertyCard";
 import { useListings } from "@/hooks/use-listings";
 import { ArrowRight, CheckCircle2, Factory, Building, ShieldCheck, Phone, Globe, TrendingUp, Search, Briefcase, Key } from "lucide-react";
 import { Link } from "wouter";
-import skylineImg from "@assets/skyline-banner.jpg";
+import skylineImg from "@assets/generated_images/modern_kigali_skyline_panorama_at_golden_hour.png";
 import marketingImg from "@assets/marketing-banner.jpg";
 
 export default function Home() {
