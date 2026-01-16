@@ -38,7 +38,6 @@ export default function Contact() {
           </p>
         </div>
       </div>
-
       <div className="container mx-auto px-4 py-16 -mt-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
@@ -58,7 +57,7 @@ export default function Contact() {
             </div>
             <h3 className="font-bold text-lg mb-2">Email Us</h3>
             <p className="text-muted-foreground mb-1">We usually reply within 24 hours</p>
-            <a href="mailto:ndisanzemarine@gmail.com" className="text-primary font-semibold hover:text-accent">ndisanzemarine@gmail.com</a>
+            <a href="mailto:ndisanzemarine@gmail.com" className="text-primary font-semibold hover:text-accent">zolarealestateconsultancy@gmail.com</a>
           </Card>
 
           <Card className="p-8 text-center hover:shadow-lg transition-all">
@@ -72,7 +71,6 @@ export default function Contact() {
 
         </div>
       </div>
-
       <div className="container mx-auto px-4 py-12 mb-12">
         <div className="flex flex-col lg:flex-row gap-12 items-start">
           
