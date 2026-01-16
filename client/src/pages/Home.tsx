@@ -49,7 +49,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* Trust Indicators / Why Zola */}
       <section className="py-12 bg-gray-50 border-b">
         <div className="container mx-auto px-4">
@@ -91,7 +90,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* About / CEO Section */}
       <section className="py-20 bg-white overflow-hidden">
         <div className="container mx-auto px-4">
@@ -126,7 +124,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* Our Philosophy Section */}
       <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
@@ -139,7 +136,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* Services Section */}
       <section className="py-20">
         <div className="container mx-auto px-4">
@@ -194,7 +190,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* Foreign Investors Section */}
       <section className="py-20 bg-primary text-white">
         <div className="container mx-auto px-4">
@@ -227,7 +222,7 @@ export default function Home() {
             <div className="lg:w-1/2 relative">
                <div className="absolute inset-0 bg-accent/10 rounded-2xl transform rotate-3"></div>
                <div className="relative bg-white/5 p-8 rounded-2xl border border-white/10 backdrop-blur-sm">
-                 <h3 className="text-2xl font-bold mb-4">Why Invest in Rwanda?</h3>
+                 <h3 className="text-2xl font-bold mb-4 text-[#ff9752]">Why Invest in Rwanda?</h3>
                  <div className="space-y-4">
                    <div className="flex items-center">
                      <div className="w-2 h-2 bg-accent rounded-full mr-3"></div>
@@ -254,7 +249,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* Our Process */}
       <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
@@ -284,7 +278,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* Featured Properties */}
       <section className="py-20 md:py-24">
         <div className="container mx-auto px-4">
@@ -325,7 +318,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* Testimonial */}
       <section className="py-20 bg-accent text-white">
         <div className="container mx-auto px-4 text-center max-w-3xl">
@@ -338,7 +330,6 @@ export default function Home() {
           <div className="font-bold text-lg">— Investment Client</div>
         </div>
       </section>
-
       {/* CTA Section */}
       <section className="relative py-24 bg-gray-900 overflow-hidden">
         <div className="absolute inset-0">
