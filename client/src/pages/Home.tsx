@@ -42,7 +42,7 @@ export default function Home() {
               </Button>
             </Link>
             <Link href="/services">
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-primary min-w-[160px] h-14 text-lg">
+              <Button size="lg" variant="outline" className="border-white hover:bg-white hover:text-primary min-w-[160px] h-14 text-lg text-[#e35a00]">
                 Request Property Due Diligence
               </Button>
             </Link>
