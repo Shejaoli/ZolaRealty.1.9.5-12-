@@ -337,7 +337,7 @@ export default function Home() {
                   Discuss Investment Opportunities
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-primary h-14 px-8 text-lg">
+              <Button size="lg" variant="outline" className="border-white hover:bg-white hover:text-primary h-14 px-8 text-lg text-[#f97015]">
                 <Phone className="mr-2 w-5 h-5" /> +250 783 690 402
               </Button>
             </div>
