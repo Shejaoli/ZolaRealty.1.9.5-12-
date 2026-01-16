@@ -19,10 +19,7 @@ export function Navbar() {
 
   const navItems = [
     { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
     { label: "Listings", href: "/listings" },
-    { label: "Blog", href: "/blog" },
-    { label: "Contact", href: "/contact" },
   ];
 
   if (user) {
@@ -95,7 +92,7 @@ export function Navbar() {
               <div className="mt-auto border-t pt-8">
                 <div className="flex flex-col gap-4 text-sm text-muted-foreground">
                   <span className="flex items-center"><Phone className="w-4 h-4 mr-2" /> +250 783 690 402</span>
-                  <span className="flex items-center"><Mail className="w-4 h-4 mr-2" /> ndisanzemarine@gmail.com</span>
+                  <span className="flex items-center"><Mail className="w-4 h-4 mr-2" /> zolarealestateconsultancy@gmail.com</span>
                 </div>
               </div>
             </div>

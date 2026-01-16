@@ -24,10 +24,7 @@ export function Footer() {
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-white">Quick Links</h4>
             <ul className="space-y-2">
-              <li><Link href="/about"><a className="hover:text-accent transition-colors">About Us</a></Link></li>
               <li><Link href="/listings"><a className="hover:text-accent transition-colors">Properties</a></Link></li>
-              <li><Link href="/blog"><a className="hover:text-accent transition-colors">Insights</a></Link></li>
-              <li><Link href="/contact"><a className="hover:text-accent transition-colors">Contact</a></Link></li>
             </ul>
           </div>
 
