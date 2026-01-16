@@ -20,7 +20,6 @@ export function Navbar() {
   const navItems = [
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
-    { label: "Services", href: "/services" },
     { label: "Listings", href: "/listings" },
     { label: "Blog", href: "/blog" },
     { label: "Contact", href: "/contact" },
@@ -37,7 +36,7 @@ export function Navbar() {
         <div className="container mx-auto px-4 flex justify-between items-center">
           <div className="flex items-center space-x-6">
             <span className="flex items-center"><Phone className="w-3 h-3 mr-2" /> +250 783 690 402</span>
-            <span className="flex items-center"><Mail className="w-3 h-3 mr-2" /> ndisanzemarine@gmail.com</span>
+            <span className="flex items-center"><Mail className="w-3 h-3 mr-2" /> zolarealestateconsultancy@gmail.com</span>
           </div>
           <div className="flex items-center space-x-4">
             <span>Kigali, Rwanda</span>

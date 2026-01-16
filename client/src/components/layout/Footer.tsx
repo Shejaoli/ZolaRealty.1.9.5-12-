@@ -25,7 +25,6 @@ export function Footer() {
             <h4 className="text-lg font-semibold text-white">Quick Links</h4>
             <ul className="space-y-2">
               <li><Link href="/about"><a className="hover:text-accent transition-colors">About Us</a></Link></li>
-              <li><Link href="/services"><a className="hover:text-accent transition-colors">Our Services</a></Link></li>
               <li><Link href="/listings"><a className="hover:text-accent transition-colors">Properties</a></Link></li>
               <li><Link href="/blog"><a className="hover:text-accent transition-colors">Insights</a></Link></li>
               <li><Link href="/contact"><a className="hover:text-accent transition-colors">Contact</a></Link></li>
@@ -58,7 +57,7 @@ export function Footer() {
               </li>
               <li className="flex items-center">
                 <Mail className="w-5 h-5 mr-3 text-accent" />
-                <span>ndisanzemarine@gmail.com</span>
+                <span>zolarealestateconsultancy@gmail.com</span>
               </li>
             </ul>
           </div>
