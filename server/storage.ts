@@ -1,11 +1,53 @@
-import { db } from "./db";
 import {
-  listings, contacts, posts,
   type Listing, type InsertListing,
   type Contact, type InsertContact,
   type Post, type InsertPost
 } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+
+const STATIC_LISTINGS: Listing[] = [
+  {
+    id: 1,
+    title: "Premium Industrial Warehouse",
+    description: "State-of-the-art warehouse in Kigali's Special Economic Zone. High ceilings, loading docks, and 24/7 security.",
+    type: "industrial",
+    price: "Contact for Pricing",
+    location: "Kigali Free Zone",
+    status: "Available",
+    size: "5000 sqm",
+    images: ["/images/properties/industrial.jpg"],
+    features: ["Loading Docks", "High Ceilings", "24/7 Security", "Fire Sprinklers"],
+    isFeatured: true,
+    createdAt: new Date()
+  },
+  {
+    id: 2,
+    title: "Modern Corporate Office Suite",
+    description: "Central business district office space with panoramic views, fiber optic internet, and ample parking.",
+    type: "commercial",
+    price: "$2,500/month",
+    location: "Nyarugenge, Kigali",
+    status: "Available",
+    size: "200 sqm",
+    images: ["/images/properties/commercial.jpg"],
+    features: ["City View", "High-speed Internet", "Parking", "Elevator"],
+    isFeatured: true,
+    createdAt: new Date()
+  },
+  {
+    id: 3,
+    title: "Strategic Land Development Plot",
+    description: "Prime land parcel ready for mixed-use development. Excellent road access and utilities already connected.",
+    type: "industrial",
+    price: "$150,000",
+    location: "Gasabo, Kigali",
+    status: "Available",
+    size: "1 Hectare",
+    images: ["/images/properties/residential.jpg"],
+    features: ["Road Access", "Water Connection", "Power Supply", "Zoned Mixed-Use"],
+    isFeatured: true,
+    createdAt: new Date()
+  }
+];
 
 export interface IStorage {
   // Listings
@@ -25,56 +67,47 @@ export interface IStorage {
   createPost(post: InsertPost): Promise<Post>;
 }
 
-export class DatabaseStorage implements IStorage {
+export class StaticStorage implements IStorage {
   async getListings(): Promise<Listing[]> {
-    return await db.select().from(listings).orderBy(desc(listings.createdAt));
+    return STATIC_LISTINGS;
   }
 
   async getListing(id: number): Promise<Listing | undefined> {
-    const [listing] = await db.select().from(listings).where(eq(listings.id, id));
-    return listing;
+    return STATIC_LISTINGS.find(l => l.id === id);
   }
 
   async createListing(insertListing: InsertListing): Promise<Listing> {
-    const [listing] = await db.insert(listings).values(insertListing).returning();
-    return listing;
+    throw new Error("Write operations disabled in static mode");
   }
 
   async updateListing(id: number, updates: Partial<InsertListing>): Promise<Listing> {
-    const [listing] = await db
-      .update(listings)
-      .set(updates)
-      .where(eq(listings.id, id))
-      .returning();
-    return listing;
+    throw new Error("Write operations disabled in static mode");
   }
 
   async deleteListing(id: number): Promise<void> {
-    await db.delete(listings).where(eq(listings.id, id));
+    throw new Error("Write operations disabled in static mode");
   }
 
   async createContact(insertContact: InsertContact): Promise<Contact> {
-    const [contact] = await db.insert(contacts).values(insertContact).returning();
-    return contact;
+    // In static mode, we just return the contact as if it was saved
+    return { ...insertContact, id: 1, createdAt: new Date() } as Contact;
   }
 
   async getContacts(): Promise<Contact[]> {
-    return await db.select().from(contacts).orderBy(desc(contacts.createdAt));
+    return [];
   }
 
   async getPosts(): Promise<Post[]> {
-    return await db.select().from(posts).where(eq(posts.published, true)).orderBy(desc(posts.createdAt));
+    return [];
   }
 
   async getPostBySlug(slug: string): Promise<Post | undefined> {
-    const [post] = await db.select().from(posts).where(eq(posts.slug, slug));
-    return post;
+    return undefined;
   }
 
   async createPost(insertPost: InsertPost): Promise<Post> {
-    const [post] = await db.insert(posts).values(insertPost).returning();
-    return post;
+    throw new Error("Write operations disabled in static mode");
   }
 }
 
-export const storage = new DatabaseStorage();
+export const storage = new StaticStorage();

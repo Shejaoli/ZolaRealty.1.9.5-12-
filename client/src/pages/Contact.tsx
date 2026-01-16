@@ -32,7 +32,7 @@ export default function Contact() {
     <Layout>
       <div className="bg-primary text-white py-20">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold font-display mb-6">Contact Us</h1>
+          <h1 className="text-4xl md:text-5xl font-bold font-display mb-6 text-[#ff954f]">Contact Us</h1>
           <p className="text-xl text-primary-foreground/80 max-w-2xl mx-auto">
             Ready to start your real estate journey? We're here to help you every step of the way.
           </p>
@@ -72,62 +72,9 @@ export default function Contact() {
         </div>
       </div>
       <div className="container mx-auto px-4 py-12 mb-12">
-        <div className="flex flex-col lg:flex-row gap-12 items-start">
-          
-          {/* Form */}
-          <div className="w-full lg:w-1/2">
-            <h2 className="text-3xl font-bold mb-6">Send us a Message</h2>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Name</label>
-                  <Input 
-                    placeholder="Your Name" 
-                    {...form.register("name")} 
-                    className={form.formState.errors.name ? "border-destructive" : ""}
-                  />
-                  {form.formState.errors.name && <span className="text-xs text-destructive">{form.formState.errors.name.message}</span>}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Phone</label>
-                  <Input 
-                    placeholder="+250..." 
-                    {...form.register("phone")} 
-                    className={form.formState.errors.phone ? "border-destructive" : ""}
-                  />
-                  {form.formState.errors.phone && <span className="text-xs text-destructive">{form.formState.errors.phone.message}</span>}
-                </div>
-              </div>
-              
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Email</label>
-                <Input 
-                  placeholder="name@example.com" 
-                  type="email" 
-                  {...form.register("email")} 
-                  className={form.formState.errors.email ? "border-destructive" : ""}
-                />
-                {form.formState.errors.email && <span className="text-xs text-destructive">{form.formState.errors.email.message}</span>}
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Message</label>
-                <Textarea 
-                  placeholder="How can we help you?" 
-                  className={`min-h-[150px] ${form.formState.errors.message ? "border-destructive" : ""}`}
-                  {...form.register("message")}
-                />
-                {form.formState.errors.message && <span className="text-xs text-destructive">{form.formState.errors.message.message}</span>}
-              </div>
-
-              <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-                {isPending ? "Sending..." : "Send Message"}
-              </Button>
-            </form>
-          </div>
-
+        <div className="flex flex-col lg:flex-row gap-12 items-start justify-center">
           {/* Map Placeholder */}
-          <div className="w-full lg:w-1/2 h-[500px] bg-muted rounded-2xl overflow-hidden relative">
+          <div className="w-full lg:w-2/3 h-[500px] bg-muted rounded-2xl overflow-hidden relative">
              <iframe 
                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d127630.93043232675!2d30.0538947!3d-1.9431948!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x19dca4258ed8e797%3A0xf3290951e932741!2sKigali!5e0!3m2!1sen!2srw!4v1709238472892!5m2!1sen!2srw" 
                width="100%" 
@@ -138,7 +85,6 @@ export default function Contact() {
                referrerPolicy="no-referrer-when-downgrade"
              ></iframe>
           </div>
-
         </div>
       </div>
     </Layout>

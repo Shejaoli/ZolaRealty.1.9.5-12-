@@ -288,33 +288,12 @@ export default function Home() {
                 Explore our handpicked selection of premium industrial and commercial properties available for sale and rent.
               </p>
             </div>
-            <Link href="/listings">
-              <Button variant="ghost" className="hidden md:flex text-primary">
-                View All <ArrowRight className="ml-2 w-4 h-4" />
-              </Button>
-            </Link>
           </div>
 
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-[400px] rounded-xl bg-muted animate-pulse" />
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {featuredListings.map((listing) => (
-                <PropertyCard key={listing.id} listing={listing} />
-              ))}
-            </div>
-          )}
-
-          <div className="mt-12 text-center md:hidden">
-            <Link href="/listings">
-              <Button variant="outline" className="w-full">
-                View All Properties
-              </Button>
-            </Link>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {featuredListings.map((listing) => (
+              <PropertyCard key={listing.id} listing={listing} />
+            ))}
           </div>
         </div>
       </section>

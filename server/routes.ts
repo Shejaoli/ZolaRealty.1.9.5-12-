@@ -99,80 +99,11 @@ export async function registerRoutes(
   });
 
   // Seed Data
-  await seedDatabase();
+  // await seedDatabase();
 
   return httpServer;
 }
 
 async function seedDatabase() {
-  const listings = await storage.getListings();
-  
-  // Update existing listings to use new image paths if they match titles
-  // This ensures fixed images for the demo content
-  for (const listing of listings) {
-    if (listing.title === "Prime Industrial Warehouse in Masoro") {
-      await storage.updateListing(listing.id, { 
-        images: ["/images/properties/industrial-warehouse.jpg"] 
-      });
-    } else if (listing.title === "Commercial Office Space in CBD") {
-      await storage.updateListing(listing.id, { 
-        images: ["/images/properties/commercial-office.jpg"] 
-      });
-    } else if (listing.title === "Luxury Residential Complex") {
-      await storage.updateListing(listing.id, { 
-        images: ["/images/properties/residential-luxury.jpg"] 
-      });
-    }
-  }
-
-  if (listings.length === 0) {
-    await storage.createListing({
-      title: "Prime Industrial Warehouse in Masoro",
-      description: "Modern 2000sqm warehouse facility with high ceilings and loading docks.",
-      type: "Industrial",
-      location: "Masoro, Kigali",
-      price: "$12/sqm",
-      size: "2000 sqm",
-      images: ["/images/properties/industrial-warehouse.jpg"],
-      features: ["High Ceilings", "Loading Docks", "Security", "Parking"],
-      isFeatured: true,
-      status: "available"
-    });
-    await storage.createListing({
-      title: "Commercial Office Space in CBD",
-      description: "A-grade office space in the heart of Kigali with panoramic views.",
-      type: "Commercial",
-      location: "CBD, Kigali",
-      price: "$25/sqm",
-      size: "500 sqm",
-      images: ["/images/properties/commercial-office.jpg"],
-      features: ["AC", "Elevator", "Generator", "Fiber Internet"],
-      isFeatured: true,
-      status: "available"
-    });
-    await storage.createListing({
-      title: "Luxury Residential Complex",
-      description: "Modern apartment complex with pool and gym amenities.",
-      type: "Residential",
-      location: "Kaciru, Kigali",
-      price: "$150,000",
-      size: "3 Bedroom",
-      images: ["/images/properties/residential-luxury.jpg"],
-      features: ["Pool", "Gym", "Garden", "Security"],
-      isFeatured: false,
-      status: "sold"
-    });
-  }
-
-  const posts = await storage.getPosts();
-  if (posts.length === 0) {
-    await storage.createPost({
-      title: "Assets vs Liabilities: Real Estate as Wealth",
-      slug: "assets-vs-liabilities",
-      content: "Understanding the difference between assets and liabilities is crucial for wealth building. Real estate acts as a powerful asset...",
-      image: "@assets/liabilities-assets.jpg",
-      summary: "Learn how real estate investment can transform your portfolio.",
-      published: true
-    });
-  }
+  // Seeding disabled for static mode
 }

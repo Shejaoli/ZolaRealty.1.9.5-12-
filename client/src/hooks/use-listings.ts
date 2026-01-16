@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, buildUrl, type InsertListing } from "@shared/routes";
+import { api, buildUrl } from "@shared/routes";
+import type { Listing, InsertListing } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
 export function useListings(filters?: { type?: string; location?: string }) {
@@ -12,7 +13,7 @@ export function useListings(filters?: { type?: string; location?: string }) {
         
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch listings");
-      return api.listings.list.responses[200].parse(await res.json());
+      return await res.json() as Listing[];
     },
   });
 }
