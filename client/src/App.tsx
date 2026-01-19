@@ -16,35 +16,32 @@ import Blog from "@/pages/Blog";
 import Admin from "@/pages/Admin";
 import Login from "@/pages/Login";
 
-function ProtectedRoute({ component, path }: { component: React.ComponentType<any>, path: string }) {
+function ProtectedRoute({ component: Component, path }: { component: React.ComponentType<any>, path: string }) {
   const { user, isLoading } = useAuth();
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+  return (
+    <Route path={path}>
+      {() => {
+        if (isLoading) {
+          return (
+            <div className="flex items-center justify-center min-h-screen">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          );
+        }
 
-  if (!user) {
-    return (
-      <Route path={path}>
-        <Redirect to="/login" />
-      </Route>
-    );
-  }
+        if (!user) {
+          return <Redirect to="/login" />;
+        }
 
-  if (user && !user.isAdmin) {
-    return (
-      <Route path={path}>
-        <Redirect to="/" />
-      </Route>
-    );
-  }
+        if (!user.isAdmin) {
+          return <Redirect to="/" />;
+        }
 
-  const Component = component;
-  return <Route path={path} component={Component} />;
+        return <Component />;
+      }}
+    </Route>
+  );
 }
 
 function Router() {
