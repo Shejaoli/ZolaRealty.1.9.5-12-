@@ -209,7 +209,7 @@ export default function Admin() {
                           render={({ field }) => (
                             <FormItem className="flex items-center space-x-2 space-y-0">
                               <FormControl>
-                                <Switch checked={field.value} onCheckedChange={field.onChange} />
+                                <Switch checked={!!field.value} onCheckedChange={field.onChange} />
                               </FormControl>
                               <FormLabel className="font-normal">Featured Property</FormLabel>
                             </FormItem>
@@ -221,7 +221,7 @@ export default function Admin() {
                           render={({ field }) => (
                             <FormItem className="flex items-center space-x-2 space-y-0">
                               <FormLabel className="font-normal">Status:</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={field.onChange} defaultValue={field.value || "available"}>
                                 <FormControl>
                                   <SelectTrigger className="w-[150px]">
                                     <SelectValue />
@@ -307,7 +307,7 @@ export default function Admin() {
                           <FormItem>
                             <FormLabel>Summary</FormLabel>
                             <FormControl>
-                              <Textarea placeholder="A brief overview of the post..." {...field} />
+                              <Textarea placeholder="A brief overview of the post..." {...field} value={field.value || ""} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -339,7 +339,7 @@ export default function Admin() {
                           render={({ field }) => (
                             <FormItem className="flex items-center space-x-2 space-y-0">
                               <FormControl>
-                                <Switch checked={field.value} onCheckedChange={field.onChange} />
+                                <Switch checked={!!field.value} onCheckedChange={field.onChange} />
                               </FormControl>
                               <FormLabel className="font-normal text-sm">Publish immediately</FormLabel>
                             </FormItem>
