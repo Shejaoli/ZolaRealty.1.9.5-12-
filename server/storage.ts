@@ -1,55 +1,24 @@
 import {
+  users, listings, contacts, posts,
+  type User, type InsertUser,
   type Listing, type InsertListing,
   type Contact, type InsertContact,
   type Post, type InsertPost
 } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import { pool } from "./db";
 
-const STATIC_LISTINGS: Listing[] = [
-  {
-    id: 1,
-    title: "Premium Industrial Warehouse",
-    description: "State-of-the-art warehouse in Kigali's Special Economic Zone. High ceilings, loading docks, and 24/7 security.",
-    type: "industrial",
-    price: "Contact for Pricing",
-    location: "Kigali Free Zone",
-    status: "Available",
-    size: "5000 sqm",
-    images: ["/images/properties/industrial.jpg"],
-    features: ["Loading Docks", "High Ceilings", "24/7 Security", "Fire Sprinklers"],
-    isFeatured: true,
-    createdAt: new Date()
-  },
-  {
-    id: 2,
-    title: "Modern Corporate Office Suite",
-    description: "Central business district office space with panoramic views, fiber optic internet, and ample parking.",
-    type: "commercial",
-    price: "$2,500/month",
-    location: "Nyarugenge, Kigali",
-    status: "Available",
-    size: "200 sqm",
-    images: ["/images/properties/commercial.jpg"],
-    features: ["City View", "High-speed Internet", "Parking", "Elevator"],
-    isFeatured: true,
-    createdAt: new Date()
-  },
-  {
-    id: 3,
-    title: "Strategic Land Development Plot",
-    description: "Prime land parcel ready for mixed-use development. Excellent road access and utilities already connected.",
-    type: "industrial",
-    price: "$150,000",
-    location: "Gasabo, Kigali",
-    status: "Available",
-    size: "1 Hectare",
-    images: ["/images/properties/residential.jpg"],
-    features: ["Road Access", "Water Connection", "Power Supply", "Zoned Mixed-Use"],
-    isFeatured: true,
-    createdAt: new Date()
-  }
-];
+const PostgresSessionStore = connectPg(session);
 
 export interface IStorage {
+  // Users
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+
   // Listings
   getListings(): Promise<Listing[]>;
   getListing(id: number): Promise<Listing | undefined>;
@@ -65,49 +34,105 @@ export interface IStorage {
   getPosts(): Promise<Post[]>;
   getPostBySlug(slug: string): Promise<Post | undefined>;
   createPost(post: InsertPost): Promise<Post>;
+  updatePost(id: number, post: Partial<InsertPost>): Promise<Post>;
+  deletePost(id: number): Promise<void>;
+
+  sessionStore: session.Store;
 }
 
-export class StaticStorage implements IStorage {
+export class DatabaseStorage implements IStorage {
+  sessionStore: session.Store;
+
+  constructor() {
+    this.sessionStore = new PostgresSessionStore({
+      pool,
+      createTableIfMissing: true,
+    });
+  }
+
+  // Users
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  // Listings
   async getListings(): Promise<Listing[]> {
-    return STATIC_LISTINGS;
+    return await db.select().from(listings);
   }
 
   async getListing(id: number): Promise<Listing | undefined> {
-    return STATIC_LISTINGS.find(l => l.id === id);
+    const [listing] = await db.select().from(listings).where(eq(listings.id, id));
+    return listing;
   }
 
   async createListing(insertListing: InsertListing): Promise<Listing> {
-    throw new Error("Write operations disabled in static mode");
+    const [listing] = await db.insert(listings).values(insertListing).returning();
+    return listing;
   }
 
   async updateListing(id: number, updates: Partial<InsertListing>): Promise<Listing> {
-    throw new Error("Write operations disabled in static mode");
+    const [listing] = await db
+      .update(listings)
+      .set(updates)
+      .where(eq(listings.id, id))
+      .returning();
+    if (!listing) throw new Error("Listing not found");
+    return listing;
   }
 
   async deleteListing(id: number): Promise<void> {
-    throw new Error("Write operations disabled in static mode");
+    await db.delete(listings).where(eq(listings.id, id));
   }
 
+  // Contacts
   async createContact(insertContact: InsertContact): Promise<Contact> {
-    // In static mode, we just return the contact as if it was saved
-    return { ...insertContact, id: 1, createdAt: new Date() } as Contact;
+    const [contact] = await db.insert(contacts).values(insertContact).returning();
+    return contact;
   }
 
   async getContacts(): Promise<Contact[]> {
-    return [];
+    return await db.select().from(contacts);
   }
 
+  // Posts
   async getPosts(): Promise<Post[]> {
-    return [];
+    return await db.select().from(posts);
   }
 
   async getPostBySlug(slug: string): Promise<Post | undefined> {
-    return undefined;
+    const [post] = await db.select().from(posts).where(eq(posts.slug, slug));
+    return post;
   }
 
   async createPost(insertPost: InsertPost): Promise<Post> {
-    throw new Error("Write operations disabled in static mode");
+    const [post] = await db.insert(posts).values(insertPost).returning();
+    return post;
+  }
+
+  async updatePost(id: number, updates: Partial<InsertPost>): Promise<Post> {
+    const [post] = await db
+      .update(posts)
+      .set(updates)
+      .where(eq(posts.id, id))
+      .returning();
+    if (!post) throw new Error("Post not found");
+    return post;
+  }
+
+  async deletePost(id: number): Promise<void> {
+    await db.delete(posts).where(eq(posts.id, id));
   }
 }
 
-export const storage = new StaticStorage();
+export const storage = new DatabaseStorage();
