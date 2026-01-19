@@ -13,6 +13,8 @@ import { pool } from "./db";
 import fs from "fs/promises";
 import path from "path";
 
+import bcrypt from "bcryptjs";
+
 const PostgresSessionStore = connectPg(session);
 
 const BACKUP_DIR = "backups";
@@ -76,6 +78,10 @@ export interface IStorage {
   updatePost(id: number, post: Partial<InsertPost>): Promise<Post>;
   deletePost(id: number): Promise<void>;
 
+  // User Management
+  getUsers(): Promise<User[]>;
+  deleteUser(id: number): Promise<void>;
+
   sessionStore: session.Store;
 }
 
@@ -115,8 +121,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
+    const hashedPassword = await bcrypt.hash(insertUser.password, 10);
+    const [user] = await db.insert(users).values({
+      ...insertUser,
+      password: hashedPassword,
+    } as any).returning();
     return user;
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    await db.delete(users).where(eq(users.id, id));
+  }
+
+  async getUsers(): Promise<User[]> {
+    return await db.select().from(users);
   }
 
   // Listings
@@ -172,7 +190,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createPost(insertPost: InsertPost): Promise<Post> {
-    const [post] = await db.insert(posts).values(insertPost).returning();
+    const [post] = await db.insert(posts).values(insertPost as any).returning();
     await this.syncBackups();
     return post;
   }

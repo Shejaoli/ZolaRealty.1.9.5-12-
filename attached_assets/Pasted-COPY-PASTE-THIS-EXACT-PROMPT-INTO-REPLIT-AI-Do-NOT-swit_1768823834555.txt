@@ -1,0 +1,146 @@
+COPY–PASTE THIS EXACT PROMPT INTO REPLIT AI
+
+Do NOT switch modes.
+Do NOT use autonomous mode.
+Do NOT explain.
+Do NOT summarize.
+MAKE REAL CODE CHANGES.
+
+========================
+CURRENT STEP
+
+UPGRADE STEP 2 — MULTI-ADMIN ACCOUNTS + ROLES
+
+This step ONLY.
+Do NOT change public site behavior.
+Do NOT redesign Admin UI unless required for role control.
+
+========================
+GOAL
+
+Support multiple admin users with roles:
+
+OWNER → full access (create/edit/delete users, listings, blogs)
+
+EDITOR → can manage listings and blogs, cannot manage users
+
+========================
+SCOPE (STRICT)
+
+Modify ONLY:
+
+Backend:
+
+Database schema (add USERS table)
+
+Auth logic
+
+Session payload
+
+Frontend:
+
+Admin dashboard: show/hide controls based on role
+
+Add simple User Management section (OWNER only)
+
+Do NOT modify:
+
+Public APIs
+
+Public UI pages
+
+========================
+DATABASE RULES
+
+Create table:
+
+USERS
+
+id
+
+username
+
+password_hash
+
+role ("owner" | "editor")
+
+created_at
+
+Seed default owner on startup:
+
+username: admin
+password: admin123
+role: owner
+
+========================
+AUTH RULES
+
+Use bcrypt for password hashing
+
+Login checks DB, not hardcoded
+
+Store user id + role in session
+
+========================
+ROLE ENFORCEMENT
+
+Backend:
+
+Only OWNER can:
+
+Create users
+
+Delete users
+
+Change roles
+
+EDITOR blocked by middleware
+
+Frontend:
+
+Hide User Management UI if not OWNER
+
+Show permission errors cleanly
+
+========================
+USER MANAGEMENT UI (OWNER ONLY)
+
+Section in dashboard:
+
+Create new user (username, password, role)
+
+List users
+
+Delete user (except self)
+
+APIs required:
+
+POST /api/admin/users
+GET /api/admin/users
+DELETE /api/admin/users/:id
+
+========================
+SECURITY RULES
+
+Never send password hashes to frontend
+
+Validate all inputs
+
+Prevent deleting last OWNER account
+
+========================
+STOP CONDITIONS
+
+When:
+
+Multiple admins can log in
+
+Roles restrict actions correctly
+
+Owner can manage users
+
+Editor cannot access user APIs
+
+No auth regressions
+
+STOP immediately after this step.

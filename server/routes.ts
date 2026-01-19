@@ -7,6 +7,9 @@ import { setupAuth } from "./auth";
 import multer from "multer";
 import path from "path";
 import express from "express";
+import { eq, and, ne } from "drizzle-orm";
+import { db } from "./db";
+import { users } from "@shared/schema";
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -166,6 +169,49 @@ export async function registerRoutes(
   app.delete(api.posts.delete.path, async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     await storage.deletePost(Number(req.params.id));
+    res.status(204).send();
+  });
+
+  // Admin User Management Routes (OWNER only)
+  app.get("/api/admin/users", async (req, res) => {
+    if (!req.isAuthenticated() || (req.user as any).role !== "owner") {
+      return res.status(403).json({ message: "Only owners can manage users" });
+    }
+    const users = await storage.getUsers();
+    res.json(users.map(({ password, ...u }) => u));
+  });
+
+  app.post("/api/admin/users", async (req, res) => {
+    if (!req.isAuthenticated() || (req.user as any).role !== "owner") {
+      return res.status(403).json({ message: "Only owners can manage users" });
+    }
+    try {
+      const existing = await storage.getUserByUsername(req.body.username);
+      if (existing) return res.status(400).json({ message: "Username already exists" });
+      const user = await storage.createUser(req.body);
+      const { password, ...userWithoutPassword } = user;
+      res.status(201).json(userWithoutPassword);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to create user" });
+    }
+  });
+
+  app.delete("/api/admin/users/:id", async (req, res) => {
+    if (!req.isAuthenticated() || (req.user as any).role !== "owner") {
+      return res.status(403).json({ message: "Only owners can manage users" });
+    }
+    const id = Number(req.params.id);
+    if (id === (req.user as any).id) {
+      return res.status(400).json({ message: "Cannot delete yourself" });
+    }
+    // Prevent deleting the last owner
+    const allUsers = await storage.getUsers();
+    const owners = allUsers.filter(u => u.role === "owner");
+    const userToDelete = allUsers.find(u => u.id === id);
+    if (userToDelete?.role === "owner" && owners.length <= 1) {
+      return res.status(400).json({ message: "Cannot delete the last owner" });
+    }
+    await storage.deleteUser(id);
     res.status(204).send();
   });
 

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { insertListingSchema, insertPostSchema, type InsertListing, type InsertPost, type Listing, type Post } from "@shared/schema";
+import { insertListingSchema, insertPostSchema, insertUserSchema, type InsertListing, type InsertPost, type Listing, type Post, type User } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Layout } from "@/components/layout/Layout";
 import { useToast } from "@/hooks/use-toast";
@@ -14,10 +14,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Building2, FileText, Plus, Image as ImageIcon, Trash2, Edit2, X } from "lucide-react";
+import { Loader2, Building2, FileText, Plus, Image as ImageIcon, Trash2, Edit2, X, Users } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Admin() {
   const { toast } = useToast();
+  const { user: currentUser } = useAuth();
+  const isOwner = currentUser?.role === "owner";
   const [activeTab, setActiveTab] = useState("listing");
   const [editingListing, setEditingListing] = useState<Listing | null>(null);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
@@ -28,6 +31,11 @@ export default function Admin() {
 
   const { data: posts, isLoading: postsLoading } = useQuery<Post[]>({
     queryKey: ["/api/posts"],
+  });
+
+  const { data: usersData, isLoading: usersLoading } = useQuery<User[]>({
+    queryKey: ["/api/admin/users"],
+    enabled: isOwner,
   });
 
   const listingForm = useForm<InsertListing>({
@@ -55,6 +63,43 @@ export default function Admin() {
       summary: "",
       image: "",
       published: true,
+    },
+  });
+
+  const userForm = useForm<any>({
+    resolver: zodResolver(insertUserSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+      role: "editor",
+    },
+  });
+
+  const createUserMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest("POST", "/api/admin/users", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "User created successfully" });
+      userForm.reset();
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/admin/users/${id}`);
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "User deleted successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     },
   });
 
@@ -202,7 +247,7 @@ export default function Admin() {
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8">
+            <TabsList className={`grid w-full ${isOwner ? 'grid-cols-3' : 'grid-cols-2'} mb-8`}>
               <TabsTrigger value="listing" className="flex items-center gap-2">
                 <Building2 className="w-4 h-4" />
                 Property Listings
@@ -211,6 +256,12 @@ export default function Admin() {
                 <FileText className="w-4 h-4" />
                 Blog Posts
               </TabsTrigger>
+              {isOwner && (
+                <TabsTrigger value="users" className="flex items-center gap-2">
+                  <Users className="w-4 h-4" />
+                  User Management
+                </TabsTrigger>
+              )}
             </TabsList>
 
             <TabsContent value="listing" className="space-y-8">
@@ -647,6 +698,125 @@ export default function Admin() {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {isOwner && (
+              <TabsContent value="users" className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  <div className="md:col-span-1">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Create Admin</CardTitle>
+                        <CardDescription>Add a new owner or editor.</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Form {...userForm}>
+                          <form onSubmit={userForm.handleSubmit((data: any) => createUserMutation.mutate(data))} className="space-y-4">
+                            <FormField
+                              control={userForm.control}
+                              name="username"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Username</FormLabel>
+                                  <FormControl>
+                                    <Input {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={userForm.control}
+                              name="password"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Password</FormLabel>
+                                  <FormControl>
+                                    <Input type="password" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={userForm.control}
+                              name="role"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Role</FormLabel>
+                                  <Select onValueChange={field.onChange} value={field.value}>
+                                    <FormControl>
+                                      <SelectTrigger>
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                      <SelectItem value="owner">Owner</SelectItem>
+                                      <SelectItem value="editor">Editor</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <Button type="submit" className="w-full" disabled={createUserMutation.isPending}>
+                              {createUserMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create User"}
+                            </Button>
+                          </form>
+                        </Form>
+                      </CardContent>
+                    </Card>
+                  </div>
+                  <div className="md:col-span-2">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Manage Admins</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {usersLoading ? (
+                          <div className="flex justify-center p-8">
+                            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-sm text-left">
+                              <thead className="text-xs text-muted-foreground uppercase border-b">
+                                <tr>
+                                  <th className="px-4 py-3">Username</th>
+                                  <th className="px-4 py-3">Role</th>
+                                  <th className="px-4 py-3 text-right">Actions</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y">
+                                {usersData?.map((user) => (
+                                  <tr key={user.id} className="hover:bg-muted/50">
+                                    <td className="px-4 py-3 font-medium">{user.username}</td>
+                                    <td className="px-4 py-3 capitalize">{user.role}</td>
+                                    <td className="px-4 py-3 text-right">
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => {
+                                          if (confirm(`Delete user ${user.username}?`)) {
+                                            deleteUserMutation.mutate(user.id);
+                                          }
+                                        }}
+                                        disabled={deleteUserMutation.isPending || user.id === currentUser?.id}
+                                      >
+                                        <Trash2 className="w-4 h-4 text-destructive" />
+                                      </Button>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+              </TabsContent>
+            )}
           </Tabs>
         </div>
       </div>
