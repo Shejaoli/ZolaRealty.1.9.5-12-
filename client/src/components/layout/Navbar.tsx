@@ -1,7 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Phone, Mail, Instagram } from "lucide-react";
+import { Menu, Phone, Mail } from "lucide-react";
+import { FaLinkedin, FaInstagram, FaFacebook } from "react-icons/fa";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -26,6 +27,12 @@ export function Navbar() {
     navItems.push({ label: "Admin", href: "/admin" });
   }
 
+  const socialLinks = [
+    { icon: FaLinkedin, href: "https://www.linkedin.com/in/ndisanze-marine/" },
+    { icon: FaInstagram, href: "https://www.instagram.com/zola_real_estate_rwanda/" },
+    { icon: FaFacebook, href: "https://web.facebook.com/profile.php?id=100063836344871&locale=pt_PT#" },
+  ];
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
       {/* Top Bar */}
@@ -37,7 +44,19 @@ export function Navbar() {
           </div>
           <div className="flex items-center space-x-4">
             <span>Kigali, Rwanda</span>
-            <a href="#" className="hover:text-accent transition-colors"><Instagram className="w-3 h-3" /></a>
+            <div className="flex items-center space-x-3 border-l border-primary-foreground/20 pl-4 ml-4">
+              {socialLinks.map((social, idx) => (
+                <a 
+                  key={idx}
+                  href={social.href} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="hover:text-accent transition-colors"
+                >
+                  <social.icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -89,6 +108,19 @@ export function Navbar() {
                   </Link>
                 ))}
               </nav>
+              <div className="flex space-x-4">
+                {socialLinks.map((social, idx) => (
+                  <a 
+                    key={idx}
+                    href={social.href} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-full bg-primary/5 text-primary hover:bg-primary hover:text-white transition-colors"
+                  >
+                    <social.icon className="w-5 h-5" />
+                  </a>
+                ))}
+              </div>
               <div className="mt-auto border-t pt-8">
                 <div className="flex flex-col gap-4 text-sm text-muted-foreground">
                   <span className="flex items-center"><Phone className="w-4 h-4 mr-2" /> +250 783 690 402</span>
