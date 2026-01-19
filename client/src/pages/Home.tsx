@@ -180,10 +180,11 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-bold mb-3">{service.title}</h3>
                 <p className="text-muted-foreground mb-6">{service.desc}</p>
-                <Link href="/contact">
-                  <a className="inline-flex items-center text-accent font-semibold hover:underline">
-                    Inquire Now <ArrowRight className="w-4 h-4 ml-1" />
-                  </a>
+                <Link 
+                  href="/contact"
+                  className="inline-flex items-center text-accent font-semibold hover:underline"
+                >
+                  Inquire Now <ArrowRight className="w-4 h-4 ml-1" />
                 </Link>
               </div>
             ))}

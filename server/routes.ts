@@ -92,6 +92,42 @@ export async function registerRoutes(
     res.json(post);
   });
 
+  app.post(api.posts.create.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    try {
+      const input = api.posts.create.input.parse(req.body);
+      const post = await storage.createPost(input);
+      res.status(201).json(post);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        res.status(400).json({ message: err.errors[0].message });
+      } else {
+        res.status(500).json({ message: "Internal server error" });
+      }
+    }
+  });
+
+  app.put(api.posts.update.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    try {
+      const input = api.posts.update.input.parse(req.body);
+      const post = await storage.updatePost(Number(req.params.id), input);
+      res.json(post);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        res.status(400).json({ message: err.errors[0].message });
+      } else {
+        res.status(500).json({ message: "Internal server error" });
+      }
+    }
+  });
+
+  app.delete(api.posts.delete.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    await storage.deletePost(Number(req.params.id));
+    res.status(204).send();
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
