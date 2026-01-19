@@ -2,7 +2,7 @@ import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ThumbsUp, MessageSquare, Share2, Send, MoreHorizontal } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { format } from "date-fns";
 
 // Static mock posts for now
@@ -78,41 +78,6 @@ export default function Blog() {
                       <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[500px]" />
                     </div>
                   )}
-                  
-                  <div className="flex items-center justify-between pt-2 border-b pb-2">
-                    <div className="flex items-center space-x-1">
-                      <div className="flex -space-x-1">
-                        <div className="h-4 w-4 bg-blue-500 rounded-full flex items-center justify-center border border-white">
-                          <ThumbsUp className="h-2 w-2 text-white fill-white" />
-                        </div>
-                      </div>
-                      <span className="text-xs text-muted-foreground hover:underline hover:text-blue-600 cursor-pointer">
-                        {post.likes}
-                      </span>
-                    </div>
-                    <div className="text-xs text-muted-foreground space-x-2">
-                      <span className="hover:underline cursor-pointer">{post.comments} comments</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1">
-                    <Button variant="ghost" size="sm" className="flex-1 h-10 text-muted-foreground hover:bg-gray-100 no-default-hover-elevate">
-                      <ThumbsUp className="h-5 w-5 mr-2" />
-                      Like
-                    </Button>
-                    <Button variant="ghost" size="sm" className="flex-1 h-10 text-muted-foreground hover:bg-gray-100 no-default-hover-elevate">
-                      <MessageSquare className="h-5 w-5 mr-2" />
-                      Comment
-                    </Button>
-                    <Button variant="ghost" size="sm" className="flex-1 h-10 text-muted-foreground hover:bg-gray-100 no-default-hover-elevate">
-                      <Share2 className="h-5 w-5 mr-2" />
-                      Share
-                    </Button>
-                    <Button variant="ghost" size="sm" className="flex-1 h-10 text-muted-foreground hover:bg-gray-100 no-default-hover-elevate">
-                      <Send className="h-5 w-5 mr-2" />
-                      Send
-                    </Button>
-                  </div>
                 </CardContent>
               </Card>
             ))}
