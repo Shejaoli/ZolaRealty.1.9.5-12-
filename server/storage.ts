@@ -10,8 +10,77 @@ import { eq } from "drizzle-orm";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
+import fs from "fs/promises";
+import path from "path";
 
 const PostgresSessionStore = connectPg(session);
+
+const BACKUP_DIR = "backups";
+
+async function ensureDir(dir: string) {
+  try {
+    await fs.access(dir);
+  } catch {
+    await fs.mkdir(dir, { recursive: true });
+  }
+}
+
+async function backupFile(filename: string, data: any) {
+  await ensureDir(BACKUP_DIR);
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const backupPath = path.join(BACKUP_DIR, `${filename}.${timestamp}.bak`);
+  const tempPath = `${filename}.tmp`;
+
+  try {
+    // Write to temp file first for atomicity
+    await fs.writeFile(tempPath, JSON.stringify(data, null, 2));
+    
+    // Create backup of current state if it exists
+    try {
+      await fs.copyFile(filename, backupPath);
+      console.log(`[Backup] Created backup: ${backupPath}`);
+    } catch (err) {
+      // Ignore error if original file doesn't exist yet
+    }
+
+    // Atomically move temp file to original
+    await fs.rename(tempPath, filename);
+    console.log(`[Storage] Atomic write successful for: ${filename}`);
+  } catch (err) {
+    console.error(`[Storage] Write failed for ${filename}, attempting recovery...`, err);
+    // If we have a backup, we could try to restore it if the main file is corrupt
+    throw err;
+  }
+}
+
+async function readWithRecovery<T>(filename: string, defaultValue: T): Promise<T> {
+  try {
+    const data = await fs.readFile(filename, "utf-8");
+    return JSON.parse(data);
+  } catch (err) {
+    console.error(`[Storage] Error reading ${filename}, searching for latest backup...`);
+    try {
+      const files = await fs.readdir(BACKUP_DIR);
+      const backups = files
+        .filter(f => f.startsWith(path.basename(filename)) && f.endsWith(".bak"))
+        .sort()
+        .reverse();
+
+      if (backups.length > 0) {
+        const latestBackup = path.join(BACKUP_DIR, backups[0]);
+        console.log(`[Storage] Restoring from backup: ${latestBackup}`);
+        const backupData = await fs.readFile(latestBackup, "utf-8");
+        const parsed = JSON.parse(backupData);
+        // Restore the file
+        await fs.writeFile(filename, backupData);
+        return parsed;
+      }
+    } catch (backupErr) {
+      console.error("[Storage] Backup recovery failed:", backupErr);
+    }
+    return defaultValue;
+  }
+}
 
 export interface IStorage {
   // Users
@@ -56,6 +125,14 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
+  // Helper to sync database to JSON for backup purposes
+  private async syncBackups() {
+    const allListings = await this.getListings();
+    const allPosts = await this.getPosts();
+    await backupFile("listings.json", allListings);
+    await backupFile("blogs.json", allPosts);
+  }
+
   // Users
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
@@ -84,6 +161,7 @@ export class DatabaseStorage implements IStorage {
 
   async createListing(insertListing: InsertListing): Promise<Listing> {
     const [listing] = await db.insert(listings).values(insertListing as any).returning();
+    await this.syncBackups();
     return listing;
   }
 
@@ -94,11 +172,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(listings.id, id))
       .returning();
     if (!listing) throw new Error("Listing not found");
+    await this.syncBackups();
     return listing;
   }
 
   async deleteListing(id: number): Promise<void> {
     await db.delete(listings).where(eq(listings.id, id));
+    await this.syncBackups();
   }
 
   // Contacts
@@ -123,6 +203,7 @@ export class DatabaseStorage implements IStorage {
 
   async createPost(insertPost: InsertPost): Promise<Post> {
     const [post] = await db.insert(posts).values(insertPost).returning();
+    await this.syncBackups();
     return post;
   }
 
@@ -133,11 +214,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(posts.id, id))
       .returning();
     if (!post) throw new Error("Post not found");
+    await this.syncBackups();
     return post;
   }
 
   async deletePost(id: number): Promise<void> {
     await db.delete(posts).where(eq(posts.id, id));
+    await this.syncBackups();
   }
 }
 
