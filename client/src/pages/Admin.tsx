@@ -20,7 +20,7 @@ import { useAuth } from "@/hooks/use-auth";
 export default function Admin() {
   const { toast } = useToast();
   const { user: currentUser } = useAuth();
-  const isOwner = currentUser?.role === "owner";
+  const isOwner = currentUser && (currentUser as any).role === "owner";
   const [activeTab, setActiveTab] = useState("listing");
   const [editingListing, setEditingListing] = useState<Listing | null>(null);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
@@ -800,7 +800,7 @@ export default function Admin() {
                                             deleteUserMutation.mutate(user.id);
                                           }
                                         }}
-                                        disabled={deleteUserMutation.isPending || user.id === currentUser?.id}
+                                        disabled={deleteUserMutation.isPending || String(user.id) === String(currentUser?.id)}
                                       >
                                         <Trash2 className="w-4 h-4 text-destructive" />
                                       </Button>
