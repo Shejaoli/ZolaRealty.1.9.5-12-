@@ -72,9 +72,43 @@ export async function registerRoutes(
   app.use("/uploads", express.static("uploads"));
 
   // Public READ-ONLY API for listings
-  app.get("/api/public/listings", async (_req, res) => {
-    const listings = await storage.getListings();
-    res.json(listings);
+  app.get("/api/public/listings", async (req, res) => {
+    const q = req.query.q as string | undefined;
+    const minPrice = req.query.minPrice ? Number(req.query.minPrice) : undefined;
+    const maxPrice = req.query.maxPrice ? Number(req.query.maxPrice) : undefined;
+    const page = req.query.page ? Number(req.query.page) : 1;
+    const pageSize = 9;
+
+    const allListings = await storage.getListings();
+    
+    let filtered = allListings.filter(l => {
+      if (q) {
+        const query = q.toLowerCase();
+        if (!l.title.toLowerCase().includes(query) && !l.description.toLowerCase().includes(query)) {
+          return false;
+        }
+      }
+      
+      if (minPrice !== undefined || maxPrice !== undefined) {
+        // Extract numeric value from price string (e.g. "$1,200/mo" -> 1200)
+        const numericPrice = Number(l.price.replace(/[^0-9]/g, ''));
+        if (minPrice !== undefined && numericPrice < minPrice) return false;
+        if (maxPrice !== undefined && numericPrice > maxPrice) return false;
+      }
+      
+      return true;
+    });
+
+    const totalResults = filtered.length;
+    const totalPages = Math.ceil(totalResults / pageSize);
+    const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+    res.json({
+      data: paginated,
+      page,
+      totalPages,
+      totalResults
+    });
   });
 
   // Public READ-ONLY API for blogs
