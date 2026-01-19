@@ -10,9 +10,7 @@ import Home from "@/pages/Home";
 import Listings from "@/pages/Listings";
 import ListingDetail from "@/pages/ListingDetail";
 import Contact from "@/pages/Contact";
-// import About from "@/pages/About"; // You would implement this
-// import Services from "@/pages/Services"; // You would implement this
-// import Blog from "@/pages/Blog"; // You would implement this
+import Blog from "@/pages/Blog";
 
 function Router() {
   return (
@@ -20,6 +18,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/listings" component={Listings} />
       <Route path="/listings/:id" component={ListingDetail} />
+      <Route path="/blog" component={Blog} />
       <Route path="/contact" component={Contact} />
       {/* 
         Add placeholders for now to prevent 404s on nav clicks 
@@ -27,7 +26,6 @@ function Router() {
       */}
       <Route path="/about" component={Home} /> 
       <Route path="/services" component={Home} />
-      <Route path="/blog" component={Home} />
       
       <Route component={NotFound} />
     </Switch>

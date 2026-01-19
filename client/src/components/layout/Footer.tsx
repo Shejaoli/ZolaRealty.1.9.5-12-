@@ -31,6 +31,11 @@ export function Footer() {
           <div className="space-y-8">
             <h4 className="text-lg font-bold uppercase tracking-widest text-[#f97015]">Our Expertise</h4>
             <ul className="space-y-4">
+              <li>
+                <Link href="/blog">
+                  <a className="text-gray-300 hover:text-white transition-colors">Our Blog</a>
+                </Link>
+              </li>
               {[
                 "Industrial Real Estate",
                 "Commercial Advisory",

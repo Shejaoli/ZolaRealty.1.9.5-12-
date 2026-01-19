@@ -22,6 +22,7 @@ export function Navbar() {
     { label: "Home", href: "/" },
     { label: "Our Services", href: "/#services", isScroll: true },
     { label: "Listings", href: "/listings" },
+    { label: "Blog", href: "/blog" },
   ];
 
   if (user) {
