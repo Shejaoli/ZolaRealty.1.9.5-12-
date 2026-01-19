@@ -8,7 +8,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-16 lg:gap-24">
           {/* Brand & About */}
           <div className="space-y-6">
-            <h3 className="text-3xl font-display font-bold tracking-tight">
+            <h3 className="text-3xl font-display font-bold tracking-tight text-[#ffffff]">
               ZOLA<span className="text-[#f97015]">.</span>
             </h3>
             <p className="text-gray-400 leading-relaxed text-sm md:text-base max-w-sm">
@@ -81,7 +81,6 @@ export function Footer() {
           </div>
         </div>
       </div>
-
       {/* Bottom Bar */}
       <div className="border-t border-white/5 py-8">
         <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-medium text-gray-500 uppercase tracking-widest">
