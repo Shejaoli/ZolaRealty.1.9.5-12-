@@ -26,6 +26,11 @@ export function getSession() {
     createTableIfMissing: false,
     ttl: sessionTtl,
     tableName: "sessions",
+    errorLog: (err: any) => {
+      if (err && err.code !== '42P07') {
+        console.error("Replit Auth session store error:", err);
+      }
+    }
   });
   return session({
     secret: process.env.SESSION_SECRET!,

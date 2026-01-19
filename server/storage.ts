@@ -47,6 +47,11 @@ export class DatabaseStorage implements IStorage {
     this.sessionStore = new PostgresSessionStore({
       pool,
       createTableIfMissing: true,
+      errorLog: (err) => {
+        if (err && err.code !== '42P07') {
+          console.error("Session store error:", err);
+        }
+      }
     });
   }
 
