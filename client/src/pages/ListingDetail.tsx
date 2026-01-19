@@ -1,20 +1,20 @@
 import { useRoute } from "wouter";
 import { Layout } from "@/components/layout/Layout";
-import { useListing } from "@/hooks/use-listings";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateContact } from "@/hooks/use-contacts";
-import { MapPin, Building2, Ruler, Phone, Mail, CheckCircle2, ArrowLeft } from "lucide-react";
+import { MapPin, Building2, Ruler, Phone, Mail, CheckCircle2, ArrowLeft, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertContactSchema } from "@shared/schema";
+import { insertContactSchema, Listing } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
 
 const formSchema = insertContactSchema.extend({
   propertyId: z.number().optional(),
@@ -25,7 +25,9 @@ type FormValues = z.infer<typeof formSchema>;
 export default function ListingDetail() {
   const [match, params] = useRoute("/listings/:id");
   const id = parseInt(params?.id || "0");
-  const { data: listing, isLoading } = useListing(id);
+  const { data: listing, isLoading } = useQuery<Listing>({
+    queryKey: [`/api/listings/${id}`],
+  });
   const { mutate: sendMessage, isPending } = useCreateContact();
   const { toast } = useToast();
   
@@ -40,8 +42,28 @@ export default function ListingDetail() {
     },
   });
 
-  if (isLoading) return <div className="h-screen flex items-center justify-center">Loading...</div>;
-  if (!listing) return <div className="h-screen flex items-center justify-center">Listing not found</div>;
+  if (isLoading) {
+    return (
+      <Layout>
+        <div className="h-[60vh] flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!listing) {
+    return (
+      <Layout>
+        <div className="h-[60vh] flex flex-col items-center justify-center">
+          <h2 className="text-2xl font-bold mb-4">Listing not found</h2>
+          <Link href="/listings">
+            <Button>Back to Listings</Button>
+          </Link>
+        </div>
+      </Layout>
+    );
+  }
 
   const images = (listing.images as string[]) || [];
   const features = (listing.features as string[]) || [];

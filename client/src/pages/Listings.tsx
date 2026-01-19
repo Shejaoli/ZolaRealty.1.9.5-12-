@@ -1,16 +1,18 @@
 import { Layout } from "@/components/layout/Layout";
 import { PropertyCard } from "@/components/PropertyCard";
-import { useListings } from "@/hooks/use-listings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
-import { Search, Filter, Building, Factory, Home } from "lucide-react";
+import { Search, Building, Factory, Home, Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Listing } from "@shared/schema";
 
 export default function Listings() {
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
-  const { data: listings, isLoading } = useListings();
+  const { data: listings, isLoading } = useQuery<Listing[]>({
+    queryKey: ["/api/public/listings"],
+  });
 
   const filteredListings = listings?.filter(l => {
     const matchesType = typeFilter === "all" || l.type.toLowerCase().includes(typeFilter.toLowerCase());
@@ -73,11 +75,21 @@ export default function Listings() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredListings?.map((listing) => (
-            <PropertyCard key={listing.id} listing={listing} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : filteredListings && filteredListings.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredListings.map((listing) => (
+              <PropertyCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12 text-muted-foreground">
+            No properties found matching your criteria.
+          </div>
+        )}
       </div>
     </Layout>
   );

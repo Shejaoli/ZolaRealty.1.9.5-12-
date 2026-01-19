@@ -13,6 +13,7 @@ import Listings from "@/pages/Listings";
 import ListingDetail from "@/pages/ListingDetail";
 import Contact from "@/pages/Contact";
 import Blog from "@/pages/Blog";
+import BlogDetail from "@/pages/BlogDetail";
 import Admin from "@/pages/Admin";
 import Login from "@/pages/Login";
 
@@ -51,6 +52,7 @@ function Router() {
       <Route path="/listings" component={Listings} />
       <Route path="/listings/:id" component={ListingDetail} />
       <Route path="/blog" component={Blog} />
+      <Route path="/blog/:slug" component={BlogDetail} />
       <Route path="/contact" component={Contact} />
       <Route path="/login" component={Login} />
       <ProtectedRoute path="/admin" component={Admin} />
