@@ -5,6 +5,7 @@ import { z } from "zod";
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
+  password: text("password").notNull(),
   email: text("email"),
   isAdmin: boolean("is_admin").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -22,6 +23,7 @@ export const listings = pgTable("listings", {
   features: jsonb("features").$type<string[]>(),
   isFeatured: boolean("is_featured").default(false),
   status: text("status").default("available"), // 'available', 'rented', 'sold'
+  adminNotes: text("admin_notes"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -43,6 +45,7 @@ export const posts = pgTable("posts", {
   content: text("content").notNull(),
   image: text("image"),
   summary: text("summary"),
+  authorId: integer("author_id"),
   published: boolean("published").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
