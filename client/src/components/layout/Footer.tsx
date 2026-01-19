@@ -6,6 +6,25 @@ export function Footer() {
     <footer className="bg-primary text-primary-foreground">
       <div className="container mx-auto px-4 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+          {/* Contact Info */}
+          <div className="space-y-4">
+            <h4 className="text-lg font-semibold text-white">Contact Us</h4>
+            <ul className="space-y-4">
+              <li className="flex items-start">
+                <MapPin className="w-5 h-5 mr-3 mt-1 text-accent" />
+                <span>Kigali, Rwanda</span>
+              </li>
+              <li className="flex items-center">
+                <Phone className="w-5 h-5 mr-3 text-accent" />
+                <span>+250 783 690 402</span>
+              </li>
+              <li className="flex items-center">
+                <Mail className="w-5 h-5 mr-3 text-accent" />
+                <span>zolarealestateconsultancy@gmail.com</span>
+              </li>
+            </ul>
+          </div>
+
           {/* Brand */}
           <div className="space-y-4">
             <h3 className="text-2xl font-display font-bold text-white">ZOLA<span className="text-accent">.</span></h3>
@@ -13,10 +32,9 @@ export function Footer() {
               Leading women-owned industrial and commercial real estate consultancy in Rwanda. We bridge the gap between vision and value.
             </p>
             <div className="flex space-x-4 pt-2">
-              <a href="#" className="hover:text-accent transition-colors"><Facebook className="w-5 h-5" /></a>
-              <a href="#" className="hover:text-accent transition-colors"><Twitter className="w-5 h-5" /></a>
-              <a href="#" className="hover:text-accent transition-colors"><Instagram className="w-5 h-5" /></a>
-              <a href="#" className="hover:text-accent transition-colors"><Linkedin className="w-5 h-5" /></a>
+              <a href="https://web.facebook.com/profile.php?id=100063836344871&locale=pt_PT#" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors"><Facebook className="w-5 h-5" /></a>
+              <a href="https://www.instagram.com/zola_real_estate_rwanda/" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors"><Instagram className="w-5 h-5" /></a>
+              <a href="https://www.linkedin.com/in/ndisanze-marine/" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors"><Linkedin className="w-5 h-5" /></a>
             </div>
           </div>
 
@@ -37,25 +55,6 @@ export function Footer() {
               <li>Property Management</li>
               <li>Investment Consultancy</li>
               <li>Market Analysis</li>
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-white">Contact Us</h4>
-            <ul className="space-y-4">
-              <li className="flex items-start">
-                <MapPin className="w-5 h-5 mr-3 mt-1 text-accent" />
-                <span>Kigali, Rwanda</span>
-              </li>
-              <li className="flex items-center">
-                <Phone className="w-5 h-5 mr-3 text-accent" />
-                <span>+250 783 690 402</span>
-              </li>
-              <li className="flex items-center">
-                <Mail className="w-5 h-5 mr-3 text-accent" />
-                <span>zolarealestateconsultancy@gmail.com</span>
-              </li>
             </ul>
           </div>
         </div>
