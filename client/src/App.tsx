@@ -11,6 +11,7 @@ import Listings from "@/pages/Listings";
 import ListingDetail from "@/pages/ListingDetail";
 import Contact from "@/pages/Contact";
 import Blog from "@/pages/Blog";
+import Admin from "@/pages/Admin";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/listings/:id" component={ListingDetail} />
       <Route path="/blog" component={Blog} />
       <Route path="/contact" component={Contact} />
+      <Route path="/admin" component={Admin} />
       {/* 
         Add placeholders for now to prevent 404s on nav clicks 
         In a real scenario, implement these pages similarly to others
