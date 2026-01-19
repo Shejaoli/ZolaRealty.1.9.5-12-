@@ -75,23 +75,22 @@ export function Navbar() {
       </div>
 
       <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-        <Link href="/">
-          <a className="hover:opacity-80 transition-opacity">
-            <Logo />
-          </a>
+        <Link href="/" className="hover:opacity-80 transition-opacity">
+          <Logo />
         </Link>
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center space-x-8">
           {navItems.map((item) => (
-            <Link key={item.href} href={item.href}>
-              <a 
-                onClick={(e) => handleNavClick(e, item)}
-                className={`text-sm font-medium transition-colors hover:text-accent ${
+            <Link 
+              key={item.href} 
+              href={item.href}
+              onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleNavClick(e, item)}
+              className={`text-sm font-medium transition-colors hover:text-accent ${
                 location === item.href ? "text-accent font-semibold" : "text-foreground"
-              }`}>
-                {item.label}
-              </a>
+              }`}
+            >
+              {item.label}
             </Link>
           ))}
           <Link href="/contact">
@@ -111,20 +110,20 @@ export function Navbar() {
               <Logo />
               <nav className="flex flex-col gap-4">
                 {navItems.map((item) => (
-                  <Link key={item.href} href={item.href}>
-                    <a 
-                      onClick={(e) => {
-                        handleNavClick(e, item);
-                        if (!item.isScroll || location !== "/") {
-                          setIsOpen(false);
-                        }
-                      }}
-                      className={`text-lg font-medium hover:text-accent ${
-                        location === item.href ? "text-accent" : "text-foreground"
-                      }`}
-                    >
-                      {item.label}
-                    </a>
+                  <Link 
+                    key={item.href} 
+                    href={item.href}
+                    onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
+                      handleNavClick(e, item);
+                      if (!item.isScroll || location !== "/") {
+                        setIsOpen(false);
+                      }
+                    }}
+                    className={`text-lg font-medium hover:text-accent ${
+                      location === item.href ? "text-accent" : "text-foreground"
+                    }`}
+                  >
+                    {item.label}
                   </Link>
                 ))}
               </nav>
