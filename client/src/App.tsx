@@ -28,11 +28,19 @@ function ProtectedRoute({ component, path }: { component: React.ComponentType<an
   }
 
   if (!user) {
-    return <Redirect to="/login" />;
+    return (
+      <Route path={path}>
+        <Redirect to="/login" />
+      </Route>
+    );
   }
 
-  if (user && (user as any).isAdmin === false) {
-    return <Redirect to="/" />;
+  if (user && !user.isAdmin) {
+    return (
+      <Route path={path}>
+        <Redirect to="/" />
+      </Route>
+    );
   }
 
   const Component = component;
