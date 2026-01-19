@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -14,11 +14,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Building2, FileText, Plus, Image as ImageIcon, Trash2 } from "lucide-react";
+import { Loader2, Building2, FileText, Plus, Image as ImageIcon, Trash2, Edit2, X } from "lucide-react";
 
 export default function Admin() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("listing");
+  const [editingListing, setEditingListing] = useState<Listing | null>(null);
+  const [editingPost, setEditingPost] = useState<Post | null>(null);
 
   const { data: listings, isLoading: listingsLoading } = useQuery<Listing[]>({
     queryKey: ["/api/listings"],
@@ -56,13 +58,74 @@ export default function Admin() {
     },
   });
 
+  useEffect(() => {
+    if (editingListing) {
+      listingForm.reset(editingListing as any);
+    } else {
+      listingForm.reset({
+        title: "",
+        description: "",
+        type: "commercial",
+        location: "",
+        price: "",
+        size: "",
+        images: [],
+        features: [],
+        isFeatured: false,
+        status: "available",
+      });
+    }
+  }, [editingListing, listingForm]);
+
+  useEffect(() => {
+    if (editingPost) {
+      postForm.reset(editingPost as any);
+    } else {
+      postForm.reset({
+        title: "",
+        slug: "",
+        content: "",
+        summary: "",
+        image: "",
+        published: true,
+      });
+    }
+  }, [editingPost, postForm]);
+
+  const postTitle = postForm.watch("title");
+  useEffect(() => {
+    if (!editingPost && postTitle) {
+      const slug = postTitle
+        .toLowerCase()
+        .replace(/[^a-z0-9 ]/g, "")
+        .replace(/\s+/g, "-");
+      postForm.setValue("slug", slug);
+    }
+  }, [postTitle, postForm, editingPost]);
+
+  const uploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) throw new Error("Upload failed");
+      return res.json();
+    },
+  });
+
   const createListingMutation = useMutation({
     mutationFn: async (data: InsertListing) => {
-      const res = await apiRequest("POST", "/api/listings", data);
+      const method = editingListing ? "PUT" : "POST";
+      const url = editingListing ? `/api/listings/${editingListing.id}` : "/api/listings";
+      const res = await apiRequest(method, url, data);
       return res.json();
     },
     onSuccess: () => {
-      toast({ title: "Success", description: "Listing created successfully" });
+      toast({ title: "Success", description: `Listing ${editingListing ? "updated" : "created"} successfully` });
+      setEditingListing(null);
       listingForm.reset();
       queryClient.invalidateQueries({ queryKey: ["/api/listings"] });
     },
@@ -83,11 +146,14 @@ export default function Admin() {
 
   const createPostMutation = useMutation({
     mutationFn: async (data: InsertPost) => {
-      const res = await apiRequest("POST", "/api/posts", data);
+      const method = editingPost ? "PUT" : "POST";
+      const url = editingPost ? `/api/posts/${editingPost.id}` : "/api/posts";
+      const res = await apiRequest(method, url, data);
       return res.json();
     },
     onSuccess: () => {
-      toast({ title: "Success", description: "Post created successfully" });
+      toast({ title: "Success", description: `Post ${editingPost ? "updated" : "created"} successfully` });
+      setEditingPost(null);
       postForm.reset();
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
     },
@@ -106,13 +172,33 @@ export default function Admin() {
     },
   });
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: "listing" | "post") => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const { url } = await uploadMutation.mutateAsync(file);
+      if (field === "listing") {
+        const currentImages = listingForm.getValues("images") || [];
+        listingForm.setValue("images", [...currentImages, url]);
+      } else {
+        postForm.setValue("image", url);
+      }
+      toast({ title: "Success", description: "Image uploaded successfully" });
+    } catch (err: any) {
+      toast({ title: "Error", description: "Upload failed", variant: "destructive" });
+    }
+  };
+
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         <div className="flex flex-col gap-8">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
-            <p className="text-muted-foreground mt-2">Manage your property listings and blog posts.</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
+              <p className="text-muted-foreground mt-2">Manage your property listings and blog posts.</p>
+            </div>
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -129,9 +215,17 @@ export default function Admin() {
 
             <TabsContent value="listing" className="space-y-8">
               <Card>
-                <CardHeader>
-                  <CardTitle>Create New Property Listing</CardTitle>
-                  <CardDescription>Enter details about the industrial or commercial property.</CardDescription>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                  <div>
+                    <CardTitle>{editingListing ? "Edit Listing" : "Create New Property Listing"}</CardTitle>
+                    <CardDescription>Enter details about the industrial or commercial property.</CardDescription>
+                  </div>
+                  {editingListing && (
+                    <Button variant="ghost" size="sm" onClick={() => setEditingListing(null)}>
+                      <X className="w-4 h-4 mr-2" />
+                      Cancel Edit
+                    </Button>
+                  )}
                 </CardHeader>
                 <CardContent>
                   <Form {...listingForm}>
@@ -156,7 +250,7 @@ export default function Admin() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>Property Type</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                   <SelectTrigger>
                                     <SelectValue placeholder="Select type" />
@@ -230,6 +324,32 @@ export default function Admin() {
                         )}
                       />
 
+                      <div className="space-y-4">
+                        <FormLabel>Images</FormLabel>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                          {listingForm.watch("images")?.map((url: any, i: number) => (
+                            <div key={i} className="relative aspect-video rounded-md overflow-hidden border">
+                              <img src={url} alt={`Listing ${i}`} className="object-cover w-full h-full" />
+                              <button
+                                type="button"
+                                className="absolute top-1 right-1 p-1 bg-destructive rounded-full text-white"
+                                onClick={() => {
+                                  const images = listingForm.getValues("images") as string[] || [];
+                                  listingForm.setValue("images", images.filter((_, idx) => idx !== i));
+                                }}
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                          <label className="flex flex-col items-center justify-center aspect-video rounded-md border border-dashed cursor-pointer hover:bg-muted/50">
+                            <ImageIcon className="w-6 h-6 text-muted-foreground" />
+                            <span className="text-xs mt-1">Upload</span>
+                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageUpload(e, "listing")} />
+                          </label>
+                        </div>
+                      </div>
+
                       <div className="flex items-center gap-8 py-4 border-y">
                         <FormField
                           control={listingForm.control}
@@ -249,7 +369,7 @@ export default function Admin() {
                           render={({ field }) => (
                             <FormItem className="flex items-center space-x-2 space-y-0">
                               <FormLabel className="font-normal">Status:</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value || "available"}>
+                              <Select onValueChange={field.onChange} value={field.value || "available"}>
                                 <FormControl>
                                   <SelectTrigger className="w-[150px]">
                                     <SelectValue />
@@ -275,9 +395,8 @@ export default function Admin() {
                         {createListingMutation.isPending ? (
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                         ) : (
-                          <Plus className="w-4 h-4 mr-2" />
+                          editingListing ? "Update Listing" : "Create Listing"
                         )}
-                        Create Listing
                       </Button>
                     </form>
                   </Form>
@@ -308,7 +427,14 @@ export default function Admin() {
                             <tr key={listing.id} className="hover:bg-muted/50">
                               <td className="px-4 py-3 font-medium">{listing.title}</td>
                               <td className="px-4 py-3">{listing.price}</td>
-                              <td className="px-4 py-3 text-right">
+                              <td className="px-4 py-3 text-right flex justify-end gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => setEditingListing(listing)}
+                                >
+                                  <Edit2 className="w-4 h-4 text-primary" />
+                                </Button>
                                 <Button
                                   variant="ghost"
                                   size="icon"
@@ -341,8 +467,16 @@ export default function Admin() {
 
             <TabsContent value="post" className="space-y-8">
               <Card>
-                <CardHeader>
-                  <CardTitle>Create New Blog Post</CardTitle>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                  <div>
+                    <CardTitle>{editingPost ? "Edit Blog Post" : "Create New Blog Post"}</CardTitle>
+                  </div>
+                  {editingPost && (
+                    <Button variant="ghost" size="sm" onClick={() => setEditingPost(null)}>
+                      <X className="w-4 h-4 mr-2" />
+                      Cancel Edit
+                    </Button>
+                  )}
                 </CardHeader>
                 <CardContent>
                   <Form {...postForm}>
@@ -400,6 +534,27 @@ export default function Admin() {
                         )}
                       />
 
+                      <div className="space-y-4">
+                        <FormLabel>Image</FormLabel>
+                        {postForm.watch("image") && (
+                          <div className="relative aspect-video rounded-md overflow-hidden border max-w-sm">
+                            <img src={postForm.watch("image")!} alt="Post" className="object-cover w-full h-full" />
+                            <button
+                              type="button"
+                              className="absolute top-1 right-1 p-1 bg-destructive rounded-full text-white"
+                              onClick={() => postForm.setValue("image", "")}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        )}
+                        <label className="flex flex-col items-center justify-center w-32 h-32 rounded-md border border-dashed cursor-pointer hover:bg-muted/50">
+                          <ImageIcon className="w-6 h-6 text-muted-foreground" />
+                          <span className="text-xs mt-1">Upload Image</span>
+                          <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageUpload(e, "post")} />
+                        </label>
+                      </div>
+
                       <div className="flex items-center gap-3 pt-4">
                         <FormField
                           control={postForm.control}
@@ -422,7 +577,7 @@ export default function Admin() {
                           {createPostMutation.isPending ? (
                             <Loader2 className="w-4 h-4 animate-spin mr-2" />
                           ) : (
-                            "Create Post"
+                            editingPost ? "Update Post" : "Create Post"
                           )}
                         </Button>
                       </div>
@@ -455,7 +610,14 @@ export default function Admin() {
                             <tr key={post.id} className="hover:bg-muted/50">
                               <td className="px-4 py-3 font-medium">{post.title}</td>
                               <td className="px-4 py-3">{post.published ? "Yes" : "No"}</td>
-                              <td className="px-4 py-3 text-right">
+                              <td className="px-4 py-3 text-right flex justify-end gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => setEditingPost(post)}
+                                >
+                                  <Edit2 className="w-4 h-4 text-primary" />
+                                </Button>
                                 <Button
                                   variant="ghost"
                                   size="icon"

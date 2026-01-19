@@ -4,12 +4,35 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { setupAuth } from "./auth";
+import multer from "multer";
+import path from "path";
+import express from "express";
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: "./uploads",
+    filename: (_req: any, file: any, cb: any) => {
+      const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+      cb(null, file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname));
+    },
+  }),
+});
 
 export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   // Setup Auth
   setupAuth(app);
+
+  // Serve uploads statically
+  app.use("/uploads", express.static("uploads"));
+
+  // Image Upload Route
+  app.post("/api/admin/upload", upload.single("image"), (req: any, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+    res.json({ url: `/uploads/${req.file.filename}` });
+  });
 
   // Listings Routes
   app.get(api.listings.list.path, async (req, res) => {

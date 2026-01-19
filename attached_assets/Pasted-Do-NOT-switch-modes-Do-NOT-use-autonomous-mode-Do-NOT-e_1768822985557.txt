@@ -1,0 +1,134 @@
+Do NOT switch modes.
+Do NOT use autonomous mode.
+Do NOT explain.
+Do NOT summarize.
+MAKE REAL CODE CHANGES.
+
+========================
+CURRENT STEP
+
+ADMIN STEP 2 — IMAGE UPLOAD + EDIT + SLUGS
+
+This step ONLY.
+Do NOT modify public storefront UI.
+Do NOT change admin authentication logic.
+Do NOT refactor existing APIs unless required.
+
+========================
+GOAL
+
+Upgrade Admin to support:
+
+Image file uploads (not just URLs)
+
+Editing existing Listings and Blogs
+
+Auto-generated URL slugs for blogs
+
+========================
+SCOPE (STRICT)
+
+Modify ONLY or CREATE:
+
+Backend:
+
+server.js (or existing admin routes)
+
+/uploads directory (create if not exists)
+
+Frontend:
+
+Admin Dashboard page only
+
+Do NOT modify:
+
+Login page
+
+Public pages
+
+Existing fetch endpoints except to extend them
+
+========================
+IMAGE UPLOAD RULES
+
+Use multer for file uploads
+
+Save images to: /uploads
+
+Serve uploads statically
+
+Store image path in JSON instead of external URL
+
+Forms must allow:
+
+File upload OR image URL (optional fallback)
+
+========================
+EDIT FUNCTIONALITY
+
+For BOTH Listings and Blogs:
+
+Each item has EDIT button
+
+Clicking EDIT loads data into form
+
+Submit updates existing record instead of creating new
+
+Must preserve ID and slug
+
+APIs required:
+
+PUT /api/admin/listings/:id
+PUT /api/admin/blogs/:id
+
+========================
+SLUG RULES (BLOGS)
+
+Auto-generate slug from title
+
+lowercase
+
+spaces → hyphens
+
+remove special characters
+
+Slug saved in blogs.json
+
+If editing title → slug updates automatically
+
+========================
+DATA SAFETY RULES
+
+Do NOT overwrite entire JSON file incorrectly
+
+Only modify selected item
+
+Existing images must not be deleted on edit unless replaced
+
+========================
+UI RULES
+
+Show preview of uploaded image
+
+Clearly indicate when editing vs creating
+
+Cancel edit resets form
+
+No major redesign
+
+========================
+STOP CONDITIONS
+
+When:
+
+Images upload and display correctly
+
+Admin can edit Listings and Blogs
+
+Blog slugs are generated and saved
+
+Data persists after refresh
+
+No server or console errors
+
+STOP immediately after this step.
