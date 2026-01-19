@@ -14,6 +14,7 @@ import ListingDetail from "@/pages/ListingDetail";
 import Contact from "@/pages/Contact";
 import Blog from "@/pages/Blog";
 import Admin from "@/pages/Admin";
+import Login from "@/pages/Login";
 
 function ProtectedRoute({ component, path }: { component: React.ComponentType<any>, path: string }) {
   const { user, isLoading } = useAuth();
@@ -27,17 +28,11 @@ function ProtectedRoute({ component, path }: { component: React.ComponentType<an
   }
 
   if (!user) {
-    // Check if we should auto-login for admin
     const searchParams = new URLSearchParams(window.location.search);
     if (searchParams.get("auto") === "admin") {
-      // In a real app, we'd handle this securely. 
-      // For this specific request, we'll redirect to the login page which is handled by Replit Auth.
-      // Since the user provided specific credentials, they might expect a custom login page, 
-      // but the project uses Replit Auth (OIDC).
-      // I will assume the Replit Auth login page is where they should go.
-      window.location.href = "/api/auth/login";
+      window.location.href = "/login";
     } else {
-      window.location.href = "/api/auth/login";
+      window.location.href = "/login";
     }
     return null;
   }
@@ -54,6 +49,7 @@ function Router() {
       <Route path="/listings/:id" component={ListingDetail} />
       <Route path="/blog" component={Blog} />
       <Route path="/contact" component={Contact} />
+      <Route path="/login" component={Login} />
       <ProtectedRoute path="/admin" component={Admin} />
       {/* 
         Add placeholders for now to prevent 404s on nav clicks 

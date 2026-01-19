@@ -62,6 +62,25 @@ app.use((req, res, next) => {
 (async () => {
   await registerRoutes(app);
 
+  // Add the admin user if it doesn't exist
+  try {
+    const { hashPassword } = await import("./auth");
+    const { storage } = await import("./storage");
+    const adminUsername = "admin@zola.com";
+    const existingUser = await storage.getUserByUsername(adminUsername);
+    if (!existingUser) {
+      const hashedPassword = await hashPassword("Zola12345admin");
+      await storage.createUser({
+        username: adminUsername,
+        password: hashedPassword,
+        isAdmin: true,
+      });
+      console.log("Admin user created successfully");
+    }
+  } catch (err) {
+    console.error("Error creating admin user:", err);
+  }
+
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";

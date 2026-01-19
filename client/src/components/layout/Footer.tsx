@@ -24,7 +24,7 @@ export function Footer() {
               <a href="https://www.linkedin.com/in/ndisanze-marine/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
                 <Linkedin className="w-5 h-5" />
               </a>
-              <Link href="/admin?auto=admin">
+              <Link href="/login">
                 <a className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110 flex items-center gap-2" title="Admin Login">
                   <Lock className="w-4 h-4" />
                 </a>
