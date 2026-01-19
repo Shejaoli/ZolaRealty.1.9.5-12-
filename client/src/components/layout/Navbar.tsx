@@ -25,7 +25,7 @@ export function Navbar() {
     { label: "Blog", href: "/blog" },
   ];
 
-  if (user) {
+  if (user && user.isAdmin) {
     navItems.push({ label: "Admin", href: "/admin" });
   }
 

@@ -258,112 +258,104 @@ export default function Admin() {
             </TabsContent>
 
             <TabsContent value="post">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Create New Blog Post</CardTitle>
-                  <CardDescription>Share insights, market updates, or company news.</CardDescription>
+              <Card className="border-none shadow-none bg-transparent">
+                <CardHeader className="px-0">
+                  <CardTitle className="text-2xl">Start a post</CardTitle>
+                  <CardDescription>Share your professional insights with the Zola community.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="px-0">
                   <Form {...postForm}>
-                    <form onSubmit={postForm.handleSubmit((data) => createPostMutation.mutate(data))} className="space-y-6">
-                      <FormField
-                        control={postForm.control}
-                        name="title"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Post Title</FormLabel>
-                            <FormControl>
-                              <Input 
-                                placeholder="The Future of Industrial Real Estate" 
-                                className="text-xl font-semibold" 
-                                {...field} 
-                                data-testid="input-post-title"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                    <form onSubmit={postForm.handleSubmit((data) => createPostMutation.mutate(data))} className="space-y-4">
+                      <Card className="overflow-hidden border-muted/20 shadow-sm">
+                        <CardContent className="p-4 space-y-4">
+                          <FormField
+                            control={postForm.control}
+                            name="title"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormControl>
+                                  <Input 
+                                    placeholder="Title of your insight..." 
+                                    className="text-lg font-bold border-none focus-visible:ring-0 px-0 h-auto" 
+                                    {...field} 
+                                    data-testid="input-post-title"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
 
-                      <FormField
-                        control={postForm.control}
-                        name="slug"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>URL Slug</FormLabel>
-                            <FormControl>
-                              <Input placeholder="future-of-industrial-real-estate" {...field} />
-                            </FormControl>
-                            <FormDescription>Unique identifier for the URL</FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={postForm.control}
-                        name="summary"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Summary</FormLabel>
-                            <FormControl>
-                              <Textarea placeholder="A brief overview of the post..." {...field} value={field.value || ""} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={postForm.control}
-                        name="content"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Content</FormLabel>
-                            <FormControl>
-                              <Textarea 
-                                placeholder="Write your post content here (supports markdown)..." 
-                                className="min-h-[300px]" 
-                                {...field} 
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-                        <FormField
-                          control={postForm.control}
-                          name="published"
-                          render={({ field }) => (
-                            <FormItem className="flex items-center space-x-2 space-y-0">
-                              <FormControl>
-                                <Switch checked={!!field.value} onCheckedChange={field.onChange} />
-                              </FormControl>
-                              <FormLabel className="font-normal text-sm">Publish immediately</FormLabel>
-                            </FormItem>
-                          )}
-                        />
-                        <Button variant="outline" size="sm" type="button" className="gap-2">
-                          <ImageIcon className="w-4 h-4" />
-                          Add Cover Image
-                        </Button>
-                      </div>
-
-                      <Button 
-                        type="submit" 
-                        className="w-full h-11" 
-                        disabled={createPostMutation.isPending}
-                        data-testid="button-create-post"
-                      >
-                        {createPostMutation.isPending ? (
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        ) : (
-                          <Plus className="w-4 h-4 mr-2" />
-                        )}
-                        Publish Post
-                      </Button>
+                          <FormField
+                            control={postForm.control}
+                            name="content"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormControl>
+                                  <Textarea 
+                                    placeholder="What do you want to talk about?" 
+                                    className="min-h-[200px] border-none focus-visible:ring-0 px-0 resize-none text-base" 
+                                    {...field} 
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </CardContent>
+                        
+                        <div className="px-4 py-3 bg-muted/30 border-t border-muted/20 flex items-center justify-between">
+                          <div className="flex items-center gap-4">
+                            <Button variant="ghost" size="sm" type="button" className="text-muted-foreground hover:text-primary gap-2 h-9 px-3">
+                              <ImageIcon className="w-5 h-5" />
+                              <span className="hidden sm:inline">Media</span>
+                            </Button>
+                            <FormField
+                              control={postForm.control}
+                              name="slug"
+                              render={({ field }) => (
+                                <FormItem className="space-y-0">
+                                  <FormControl>
+                                    <Input 
+                                      placeholder="url-slug" 
+                                      className="h-8 w-32 text-xs border-muted/20 bg-background" 
+                                      {...field} 
+                                    />
+                                  </FormControl>
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                          
+                          <div className="flex items-center gap-3">
+                            <FormField
+                              control={postForm.control}
+                              name="published"
+                              render={({ field }) => (
+                                <FormItem className="flex items-center space-x-2 space-y-0">
+                                  <FormControl>
+                                    <Switch checked={!!field.value} onCheckedChange={field.onChange} className="scale-75" />
+                                  </FormControl>
+                                  <FormLabel className="text-xs font-medium text-muted-foreground cursor-pointer">Public</FormLabel>
+                                </FormItem>
+                              )}
+                            />
+                            <Button 
+                              type="submit" 
+                              size="sm"
+                              className="rounded-full px-6 font-semibold" 
+                              disabled={createPostMutation.isPending}
+                              data-testid="button-create-post"
+                            >
+                              {createPostMutation.isPending ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                "Post"
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      </Card>
                     </form>
                   </Form>
                 </CardContent>
