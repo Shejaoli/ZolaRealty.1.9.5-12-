@@ -48,37 +48,7 @@ async function backupFile(filename: string, data: any) {
     console.log(`[Storage] Atomic write successful for: ${filename}`);
   } catch (err) {
     console.error(`[Storage] Write failed for ${filename}, attempting recovery...`, err);
-    // If we have a backup, we could try to restore it if the main file is corrupt
     throw err;
-  }
-}
-
-async function readWithRecovery<T>(filename: string, defaultValue: T): Promise<T> {
-  try {
-    const data = await fs.readFile(filename, "utf-8");
-    return JSON.parse(data);
-  } catch (err) {
-    console.error(`[Storage] Error reading ${filename}, searching for latest backup...`);
-    try {
-      const files = await fs.readdir(BACKUP_DIR);
-      const backups = files
-        .filter(f => f.startsWith(path.basename(filename)) && f.endsWith(".bak"))
-        .sort()
-        .reverse();
-
-      if (backups.length > 0) {
-        const latestBackup = path.join(BACKUP_DIR, backups[0]);
-        console.log(`[Storage] Restoring from backup: ${latestBackup}`);
-        const backupData = await fs.readFile(latestBackup, "utf-8");
-        const parsed = JSON.parse(backupData);
-        // Restore the file
-        await fs.writeFile(filename, backupData);
-        return parsed;
-      }
-    } catch (backupErr) {
-      console.error("[Storage] Backup recovery failed:", backupErr);
-    }
-    return defaultValue;
   }
 }
 
