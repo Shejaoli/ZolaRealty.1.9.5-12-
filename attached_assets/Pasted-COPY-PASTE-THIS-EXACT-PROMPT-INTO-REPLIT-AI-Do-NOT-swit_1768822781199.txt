@@ -1,0 +1,184 @@
+COPY–PASTE THIS EXACT PROMPT INTO REPLIT AI
+
+Do NOT switch modes.
+Do NOT use autonomous mode.
+Do NOT explain.
+Do NOT summarize.
+MAKE REAL CODE CHANGES.
+
+========================
+CURRENT STEP
+
+ADMIN STEP 1 — AUTH + DASHBOARD FOUNDATION
+
+This step ONLY.
+Do NOT redesign public pages.
+Do NOT touch storefront UI.
+Do NOT refactor existing components.
+Do NOT change routing for public users.
+
+========================
+GOAL
+
+Add a secure Admin Login and protected Admin Dashboard
+to manage Listings and Blog posts.
+
+========================
+SCOPE (STRICT)
+
+Modify ONLY or CREATE:
+
+Backend:
+
+server.js (or index.js / app.js)
+
+/routes/admin.ts OR admin routes inside server
+
+/data/listings.json (if not exists, create)
+
+/data/blogs.json (if not exists, create)
+
+Frontend:
+
+/public/admin/login.html (or AdminLogin.tsx if React)
+
+/public/admin/dashboard.html (or AdminDashboard.tsx)
+
+Do NOT modify:
+
+Public listing pages
+
+Blog display pages
+
+Shared layout components
+
+========================
+FEATURES TO IMPLEMENT
+
+1️⃣ ADMIN LOGIN
+
+Username + Password form
+
+POST to /admin/login
+
+Use server session or JWT
+
+On success → redirect to /admin/dashboard
+
+On fail → show error message
+
+Credentials (temporary):
+username: admin
+password: admin123
+
+2️⃣ ROUTE PROTECTION
+
+All /admin routes must be blocked if not logged in
+
+Unauthorized users redirect to /admin/login
+
+3️⃣ DASHBOARD UI
+Sections:
+
+A) LISTINGS MANAGER
+
+Form fields:
+
+title
+
+price
+
+image URL
+
+description
+
+Submit creates new listing
+
+Display table of existing listings
+
+Each row has DELETE button
+
+B) BLOG MANAGER
+
+Form fields:
+
+title
+
+content
+
+image URL (optional)
+
+Submit creates new blog post
+
+Display list of existing blogs
+
+Each row has DELETE button
+
+========================
+DATA STORAGE RULES
+
+Use JSON file storage for now
+
+Persist to:
+/data/listings.json
+/data/blogs.json
+
+APIs required:
+
+GET /api/admin/listings
+POST /api/admin/listings
+DELETE /api/admin/listings/:id
+
+GET /api/admin/blogs
+POST /api/admin/blogs
+DELETE /api/admin/blogs/:id
+
+All admin APIs MUST require authentication.
+
+========================
+INTEGRATION RULES
+
+Do NOT change how public pages load data
+
+Only admin writes to JSON files
+
+Existing data must not be erased
+
+========================
+SECURITY RULES
+
+Use session or signed cookie
+
+Password must NOT be stored in frontend
+
+Protect against direct API access without login
+
+========================
+UI RULES
+
+Simple clean admin layout
+
+No Tailwind or UI library required
+
+Focus on functionality, not styling
+
+Must work on desktop and mobile
+
+========================
+STOP CONDITIONS
+
+When:
+
+Admin can log in
+
+Dashboard only opens after login
+
+Listings can be added and deleted
+
+Blogs can be added and deleted
+
+Data persists after refresh
+
+No console or server errors
+
+STOP immediately after this step.

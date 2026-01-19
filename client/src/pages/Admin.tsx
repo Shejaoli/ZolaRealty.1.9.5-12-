@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { insertListingSchema, insertPostSchema, type InsertListing, type InsertPost } from "@shared/schema";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { insertListingSchema, insertPostSchema, type InsertListing, type InsertPost, type Listing, type Post } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Layout } from "@/components/layout/Layout";
 import { useToast } from "@/hooks/use-toast";
@@ -14,11 +14,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Building2, FileText, Plus, Image as ImageIcon } from "lucide-react";
+import { Loader2, Building2, FileText, Plus, Image as ImageIcon, Trash2 } from "lucide-react";
 
 export default function Admin() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("listing");
+
+  const { data: listings, isLoading: listingsLoading } = useQuery<Listing[]>({
+    queryKey: ["/api/listings"],
+  });
+
+  const { data: posts, isLoading: postsLoading } = useQuery<Post[]>({
+    queryKey: ["/api/posts"],
+  });
 
   const listingForm = useForm<InsertListing>({
     resolver: zodResolver(insertListingSchema),
@@ -63,6 +71,16 @@ export default function Admin() {
     },
   });
 
+  const deleteListingMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/listings/${id}`);
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Listing deleted successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/listings"] });
+    },
+  });
+
   const createPostMutation = useMutation({
     mutationFn: async (data: InsertPost) => {
       const res = await apiRequest("POST", "/api/posts", data);
@@ -75,6 +93,16 @@ export default function Admin() {
     },
     onError: (error: Error) => {
       toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deletePostMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/posts/${id}`);
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Post deleted successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
     },
   });
 
@@ -91,15 +119,15 @@ export default function Admin() {
             <TabsList className="grid w-full grid-cols-2 mb-8">
               <TabsTrigger value="listing" className="flex items-center gap-2">
                 <Building2 className="w-4 h-4" />
-                Property Listing
+                Property Listings
               </TabsTrigger>
               <TabsTrigger value="post" className="flex items-center gap-2">
                 <FileText className="w-4 h-4" />
-                Blog Post
+                Blog Posts
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="listing">
+            <TabsContent value="listing" className="space-y-8">
               <Card>
                 <CardHeader>
                   <CardTitle>Create New Property Listing</CardTitle>
@@ -255,109 +283,205 @@ export default function Admin() {
                   </Form>
                 </CardContent>
               </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Existing Listings</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {listingsLoading ? (
+                    <div className="flex justify-center p-8">
+                      <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-muted-foreground uppercase border-b">
+                          <tr>
+                            <th className="px-4 py-3">Title</th>
+                            <th className="px-4 py-3">Price</th>
+                            <th className="px-4 py-3 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {listings?.map((listing) => (
+                            <tr key={listing.id} className="hover:bg-muted/50">
+                              <td className="px-4 py-3 font-medium">{listing.title}</td>
+                              <td className="px-4 py-3">{listing.price}</td>
+                              <td className="px-4 py-3 text-right">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => {
+                                    if (confirm("Are you sure you want to delete this listing?")) {
+                                      deleteListingMutation.mutate(listing.id);
+                                    }
+                                  }}
+                                  disabled={deleteListingMutation.isPending}
+                                >
+                                  <Trash2 className="w-4 h-4 text-destructive" />
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                          {listings?.length === 0 && (
+                            <tr>
+                              <td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">
+                                No listings found.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </TabsContent>
 
-            <TabsContent value="post">
-              <Card className="border-none shadow-none bg-transparent">
-                <CardHeader className="px-0">
-                  <CardTitle className="text-2xl">Start a post</CardTitle>
-                  <CardDescription>Share your professional insights with the Zola community.</CardDescription>
+            <TabsContent value="post" className="space-y-8">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Create New Blog Post</CardTitle>
                 </CardHeader>
-                <CardContent className="px-0">
+                <CardContent>
                   <Form {...postForm}>
                     <form onSubmit={postForm.handleSubmit((data) => createPostMutation.mutate(data))} className="space-y-4">
-                      <Card className="overflow-hidden border-muted/20 shadow-sm">
-                        <CardContent className="p-4 space-y-4">
-                          <FormField
-                            control={postForm.control}
-                            name="title"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormControl>
-                                  <Input 
-                                    placeholder="Title of your insight..." 
-                                    className="text-lg font-bold border-none focus-visible:ring-0 px-0 h-auto" 
-                                    {...field} 
-                                    data-testid="input-post-title"
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                      <FormField
+                        control={postForm.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Title</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="Title of your insight..." 
+                                {...field} 
+                                data-testid="input-post-title"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
 
-                          <FormField
-                            control={postForm.control}
-                            name="content"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormControl>
-                                  <Textarea 
-                                    placeholder="What do you want to talk about?" 
-                                    className="min-h-[200px] border-none focus-visible:ring-0 px-0 resize-none text-base" 
-                                    {...field} 
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </CardContent>
-                        
-                        <div className="px-4 py-3 bg-muted/30 border-t border-muted/20 flex items-center justify-between">
-                          <div className="flex items-center gap-4">
-                            <Button variant="ghost" size="sm" type="button" className="text-muted-foreground hover:text-primary gap-2 h-9 px-3">
-                              <ImageIcon className="w-5 h-5" />
-                              <span className="hidden sm:inline">Media</span>
-                            </Button>
-                            <FormField
-                              control={postForm.control}
-                              name="slug"
-                              render={({ field }) => (
-                                <FormItem className="space-y-0">
-                                  <FormControl>
-                                    <Input 
-                                      placeholder="url-slug" 
-                                      className="h-8 w-32 text-xs border-muted/20 bg-background" 
-                                      {...field} 
-                                    />
-                                  </FormControl>
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-                          
-                          <div className="flex items-center gap-3">
-                            <FormField
-                              control={postForm.control}
-                              name="published"
-                              render={({ field }) => (
-                                <FormItem className="flex items-center space-x-2 space-y-0">
-                                  <FormControl>
-                                    <Switch checked={!!field.value} onCheckedChange={field.onChange} className="scale-75" />
-                                  </FormControl>
-                                  <FormLabel className="text-xs font-medium text-muted-foreground cursor-pointer">Public</FormLabel>
-                                </FormItem>
-                              )}
-                            />
-                            <Button 
-                              type="submit" 
-                              size="sm"
-                              className="rounded-full px-6 font-semibold" 
-                              disabled={createPostMutation.isPending}
-                              data-testid="button-create-post"
-                            >
-                              {createPostMutation.isPending ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                              ) : (
-                                "Post"
-                              )}
-                            </Button>
-                          </div>
-                        </div>
-                      </Card>
+                      <FormField
+                        control={postForm.control}
+                        name="slug"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Slug</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="url-slug" 
+                                {...field} 
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={postForm.control}
+                        name="content"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Content</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="What do you want to talk about?" 
+                                className="min-h-[200px]" 
+                                {...field} 
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="flex items-center gap-3 pt-4">
+                        <FormField
+                          control={postForm.control}
+                          name="published"
+                          render={({ field }) => (
+                            <FormItem className="flex items-center space-x-2 space-y-0">
+                              <FormControl>
+                                <Switch checked={!!field.value} onCheckedChange={field.onChange} />
+                              </FormControl>
+                              <FormLabel>Public</FormLabel>
+                            </FormItem>
+                          )}
+                        />
+                        <Button 
+                          type="submit" 
+                          className="ml-auto px-8" 
+                          disabled={createPostMutation.isPending}
+                          data-testid="button-create-post"
+                        >
+                          {createPostMutation.isPending ? (
+                            <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                          ) : (
+                            "Create Post"
+                          )}
+                        </Button>
+                      </div>
                     </form>
                   </Form>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Existing Posts</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {postsLoading ? (
+                    <div className="flex justify-center p-8">
+                      <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-muted-foreground uppercase border-b">
+                          <tr>
+                            <th className="px-4 py-3">Title</th>
+                            <th className="px-4 py-3">Published</th>
+                            <th className="px-4 py-3 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {posts?.map((post) => (
+                            <tr key={post.id} className="hover:bg-muted/50">
+                              <td className="px-4 py-3 font-medium">{post.title}</td>
+                              <td className="px-4 py-3">{post.published ? "Yes" : "No"}</td>
+                              <td className="px-4 py-3 text-right">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => {
+                                    if (confirm("Are you sure you want to delete this post?")) {
+                                      deletePostMutation.mutate(post.id);
+                                    }
+                                  }}
+                                  disabled={deletePostMutation.isPending}
+                                >
+                                  <Trash2 className="w-4 h-4 text-destructive" />
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                          {posts?.length === 0 && (
+                            <tr>
+                              <td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">
+                                No posts found.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>

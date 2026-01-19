@@ -65,7 +65,7 @@ export default function Login() {
                     <FormItem>
                       <FormLabel>Username (Email)</FormLabel>
                       <FormControl>
-                        <Input placeholder="admin@zola.com" {...field} />
+                        <Input placeholder="admin" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

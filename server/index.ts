@@ -66,10 +66,10 @@ app.use((req, res, next) => {
   try {
     const { hashPassword } = await import("./auth");
     const { storage } = await import("./storage");
-    const adminUsername = "admin@zola.com";
+    const adminUsername = "admin";
     const existingUser = await storage.getUserByUsername(adminUsername);
     if (!existingUser) {
-      const hashedPassword = await hashPassword("Zola12345admin");
+      const hashedPassword = await hashPassword("admin123");
       await storage.createUser({
         username: adminUsername,
         password: hashedPassword,
