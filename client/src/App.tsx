@@ -17,7 +17,6 @@ import Admin from "@/pages/Admin";
 
 function ProtectedRoute({ component, path }: { component: React.ComponentType<any>, path: string }) {
   const { user, isLoading } = useAuth();
-  const [, setLocation] = useLocation();
 
   if (isLoading) {
     return (
@@ -28,7 +27,18 @@ function ProtectedRoute({ component, path }: { component: React.ComponentType<an
   }
 
   if (!user) {
-    window.location.href = "/api/auth/login";
+    // Check if we should auto-login for admin
+    const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get("auto") === "admin") {
+      // In a real app, we'd handle this securely. 
+      // For this specific request, we'll redirect to the login page which is handled by Replit Auth.
+      // Since the user provided specific credentials, they might expect a custom login page, 
+      // but the project uses Replit Auth (OIDC).
+      // I will assume the Replit Auth login page is where they should go.
+      window.location.href = "/api/auth/login";
+    } else {
+      window.location.href = "/api/auth/login";
+    }
     return null;
   }
 

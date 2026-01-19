@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Facebook, Instagram, Linkedin, MapPin, Phone, Mail, ArrowRight } from "lucide-react";
+import { Facebook, Instagram, Linkedin, MapPin, Phone, Mail, ArrowRight, Lock } from "lucide-react";
 
 export function Footer() {
   return (
@@ -14,7 +14,7 @@ export function Footer() {
             <p className="text-gray-400 leading-relaxed text-sm md:text-base max-w-sm">
               Rwanda's leading women-owned real estate consultancy. We provide strategic advisory for industrial and commercial investments, bridging the gap between vision and long-term value.
             </p>
-            <div className="flex space-x-5 pt-4">
+            <div className="flex items-center space-x-5 pt-4">
               <a href="https://web.facebook.com/profile.php?id=100063836344871&locale=pt_PT#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
                 <Facebook className="w-5 h-5" />
               </a>
@@ -24,6 +24,11 @@ export function Footer() {
               <a href="https://www.linkedin.com/in/ndisanze-marine/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
                 <Linkedin className="w-5 h-5" />
               </a>
+              <Link href="/admin?auto=admin">
+                <a className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110 flex items-center gap-2" title="Admin Login">
+                  <Lock className="w-4 h-4" />
+                </a>
+              </Link>
             </div>
           </div>
 
@@ -43,8 +48,7 @@ export function Footer() {
                 "Investment Consultancy",
                 "Market Analysis"
               ].map((service) => (
-                <li key={service} className="flex items-center group cursor-default">
-                  <ArrowRight className="w-4 h-4 mr-3 text-[#f97015] opacity-0 group-hover:opacity-100 transition-all -ml-7 group-hover:ml-0" />
+                <li key={service} className="flex items-center group cursor-default h-6">
                   <span className="text-gray-300 group-hover:text-white transition-colors">{service}</span>
                 </li>
               ))}
