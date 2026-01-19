@@ -11,6 +11,9 @@ import { eq, and, ne } from "drizzle-orm";
 import { db } from "./db";
 import { users } from "@shared/schema";
 
+import sharp from "sharp";
+import fs from "fs/promises";
+
 const upload = multer({
   storage: multer.diskStorage({
     destination: "./uploads",
@@ -19,6 +22,17 @@ const upload = multer({
       cb(null, file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname));
     },
   }),
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Invalid file type. Only JPEG, PNG and WebP are allowed."));
+    }
+  },
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  }
 });
 
 export async function registerRoutes(
@@ -27,7 +41,34 @@ export async function registerRoutes(
   // Setup Auth
   setupAuth(app);
 
-  // Serve uploads statically
+  // Serve uploads statically with fallback logic
+  const serveWithFallback = (dir?: string) => {
+    return async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+      const fileName = req.params.filename;
+      const filePath = dir ? path.join("uploads", dir, fileName) : path.join("uploads", fileName);
+      
+      try {
+        await fs.access(filePath);
+        res.sendFile(path.resolve(filePath));
+      } catch {
+        if (dir) {
+          // Fallback to original
+          const originalPath = path.join("uploads", fileName);
+          try {
+            await fs.access(originalPath);
+            res.sendFile(path.resolve(originalPath));
+          } catch {
+            next();
+          }
+        } else {
+          next();
+        }
+      }
+    };
+  };
+
+  app.get("/uploads/large/:filename", serveWithFallback("large"));
+  app.get("/uploads/thumb/:filename", serveWithFallback("thumb"));
   app.use("/uploads", express.static("uploads"));
 
   // Public READ-ONLY API for listings
@@ -49,10 +90,32 @@ export async function registerRoutes(
   });
 
   // Image Upload Route
-  app.post("/api/admin/upload", upload.single("image"), (req: any, res) => {
+  app.post("/api/admin/upload", upload.single("image"), async (req: any, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
-    res.json({ url: `/uploads/${req.file.filename}` });
+
+    try {
+      const filename = req.file.filename;
+      const inputPath = req.file.path;
+
+      // Optimize Large
+      await sharp(inputPath)
+        .resize(1200, null, { withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toFile(path.join("uploads/large", filename));
+
+      // Optimize Thumbnail
+      await sharp(inputPath)
+        .resize(300, 300, { fit: "cover" })
+        .webp({ quality: 80 })
+        .toFile(path.join("uploads/thumb", filename));
+
+      res.json({ url: filename });
+    } catch (err) {
+      console.error("Image processing error:", err);
+      // Even if optimization fails, we have the original
+      res.json({ url: req.file.filename });
+    }
   });
 
   // Listings Routes

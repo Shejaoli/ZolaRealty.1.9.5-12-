@@ -58,7 +58,11 @@ export default function Blog() {
                       )}
                       {post.image && (
                         <div className="rounded-md overflow-hidden border">
-                          <img src={post.image} alt={post.title} className="w-full h-auto object-cover max-h-[500px]" />
+                          <img 
+                            src={post.image.startsWith('http') || post.image.startsWith('/') ? post.image : `/uploads/thumb/${post.image}`} 
+                            alt={post.title} 
+                            className="w-full h-auto object-cover max-h-[500px]" 
+                          />
                         </div>
                       )}
                     </CardContent>

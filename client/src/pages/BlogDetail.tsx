@@ -69,7 +69,7 @@ export default function BlogDetail() {
             {post.image && (
               <div className="rounded-xl overflow-hidden border bg-muted">
                 <img 
-                  src={post.image} 
+                  src={post.image.startsWith('http') || post.image.startsWith('/') ? post.image : `/uploads/large/${post.image}`} 
                   alt={post.title} 
                   className="w-full h-auto object-cover"
                 />
