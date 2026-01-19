@@ -3,15 +3,13 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
-import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
+import { setupAuth } from "./auth";
 
 export async function registerRoutes(
-  httpServer: Server,
   app: Express
 ): Promise<Server> {
   // Setup Auth
-  await setupAuth(app);
-  registerAuthRoutes(app);
+  setupAuth(app);
 
   // Listings Routes
   app.get(api.listings.list.path, async (req, res) => {
@@ -26,6 +24,7 @@ export async function registerRoutes(
   });
 
   app.post(api.listings.create.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
     try {
       const input = api.listings.create.input.parse(req.body);
       const listing = await storage.createListing(input);
@@ -40,6 +39,7 @@ export async function registerRoutes(
   });
 
   app.put(api.listings.update.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
     try {
       const input = api.listings.update.input.parse(req.body);
       const listing = await storage.updateListing(Number(req.params.id), input);
@@ -54,6 +54,7 @@ export async function registerRoutes(
   });
 
   app.delete(api.listings.delete.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
     await storage.deleteListing(Number(req.params.id));
     res.status(204).send();
   });
@@ -63,13 +64,6 @@ export async function registerRoutes(
     try {
       const input = api.contacts.create.input.parse(req.body);
       const contact = await storage.createContact(input);
-      
-      // Send email if SENDGRID_API_KEY is present
-      if (process.env.SENDGRID_API_KEY) {
-        // Simple stub for email sending - in production use a proper mailer
-        console.log(`Sending email to ${contact.email} via SendGrid`);
-      }
-      
       res.status(201).json(contact);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -81,7 +75,7 @@ export async function registerRoutes(
   });
 
   app.get(api.contacts.list.path, async (req, res) => {
-    // In real app, protect this route with isAdmin check
+    if (!req.isAuthenticated()) return res.sendStatus(401);
     const contacts = await storage.getContacts();
     res.json(contacts);
   });
@@ -98,9 +92,7 @@ export async function registerRoutes(
     res.json(post);
   });
 
-  // Seed Data
-  // await seedDatabase();
-
+  const httpServer = createServer(app);
   return httpServer;
 }
 

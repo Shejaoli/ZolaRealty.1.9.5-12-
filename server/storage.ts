@@ -77,14 +77,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createListing(insertListing: InsertListing): Promise<Listing> {
-    const [listing] = await db.insert(listings).values(insertListing).returning();
+    const [listing] = await db.insert(listings).values(insertListing as any).returning();
     return listing;
   }
 
   async updateListing(id: number, updates: Partial<InsertListing>): Promise<Listing> {
     const [listing] = await db
       .update(listings)
-      .set(updates)
+      .set(updates as any)
       .where(eq(listings.id, id))
       .returning();
     if (!listing) throw new Error("Listing not found");
