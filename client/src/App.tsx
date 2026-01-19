@@ -1,4 +1,4 @@
-import { Switch, Route, useLocation } from "wouter";
+import { Switch, Route, useLocation, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -28,13 +28,11 @@ function ProtectedRoute({ component, path }: { component: React.ComponentType<an
   }
 
   if (!user) {
-    const searchParams = new URLSearchParams(window.location.search);
-    if (searchParams.get("auto") === "admin") {
-      window.location.href = "/login";
-    } else {
-      window.location.href = "/login";
-    }
-    return null;
+    return <Redirect to="/login" />;
+  }
+
+  if (user && (user as any).isAdmin === false) {
+    return <Redirect to="/" />;
   }
 
   const Component = component;
