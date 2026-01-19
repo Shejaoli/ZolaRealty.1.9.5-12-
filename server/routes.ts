@@ -27,6 +27,24 @@ export async function registerRoutes(
   // Serve uploads statically
   app.use("/uploads", express.static("uploads"));
 
+  // Public READ-ONLY API for listings
+  app.get("/api/public/listings", async (_req, res) => {
+    const listings = await storage.getListings();
+    res.json(listings);
+  });
+
+  // Public READ-ONLY API for blogs
+  app.get("/api/public/blogs", async (_req, res) => {
+    const posts = await storage.getPosts();
+    res.json(posts);
+  });
+
+  app.get("/api/public/blogs/:slug", async (req, res) => {
+    const post = await storage.getPostBySlug(req.params.slug);
+    if (!post) return res.status(404).json({ message: "Post not found" });
+    res.json(post);
+  });
+
   // Image Upload Route
   app.post("/api/admin/upload", upload.single("image"), (req: any, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
