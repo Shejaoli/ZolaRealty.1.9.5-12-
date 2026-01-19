@@ -20,6 +20,7 @@ export function Navbar() {
 
   const navItems = [
     { label: "Home", href: "/" },
+    { label: "Our Services", href: "/#services", isScroll: true },
     { label: "Listings", href: "/listings" },
   ];
 
@@ -32,6 +33,17 @@ export function Navbar() {
     { icon: FaInstagram, href: "https://www.instagram.com/zola_real_estate_rwanda/" },
     { icon: FaFacebook, href: "https://web.facebook.com/profile.php?id=100063836344871&locale=pt_PT#" },
   ];
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, item: { href: string; isScroll?: boolean }) => {
+    if (item.isScroll && location === "/") {
+      e.preventDefault();
+      const element = document.getElementById("services");
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+        setIsOpen(false);
+      }
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
@@ -72,7 +84,9 @@ export function Navbar() {
         <nav className="hidden md:flex items-center space-x-8">
           {navItems.map((item) => (
             <Link key={item.href} href={item.href}>
-              <a className={`text-sm font-medium transition-colors hover:text-accent ${
+              <a 
+                onClick={(e) => handleNavClick(e, item)}
+                className={`text-sm font-medium transition-colors hover:text-accent ${
                 location === item.href ? "text-accent font-semibold" : "text-foreground"
               }`}>
                 {item.label}
@@ -98,7 +112,12 @@ export function Navbar() {
                 {navItems.map((item) => (
                   <Link key={item.href} href={item.href}>
                     <a 
-                      onClick={() => setIsOpen(false)}
+                      onClick={(e) => {
+                        handleNavClick(e, item);
+                        if (!item.isScroll || location !== "/") {
+                          setIsOpen(false);
+                        }
+                      }}
                       className={`text-lg font-medium hover:text-accent ${
                         location === item.href ? "text-accent" : "text-foreground"
                       }`}
