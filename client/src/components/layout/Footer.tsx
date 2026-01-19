@@ -24,10 +24,8 @@ export function Footer() {
               <a href="https://www.linkedin.com/in/ndisanze-marine/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
                 <Linkedin className="w-5 h-5" />
               </a>
-              <Link href="/login">
-                <a className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110 flex items-center gap-2" title="Admin Login">
-                  <Lock className="w-4 h-4" />
-                </a>
+              <Link href="/login" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110 flex items-center gap-2" title="Admin Login">
+                <Lock className="w-4 h-4" />
               </Link>
             </div>
           </div>
@@ -37,9 +35,7 @@ export function Footer() {
             <h4 className="text-lg font-bold uppercase tracking-widest text-[#f97015]">Our Expertise</h4>
             <ul className="space-y-4">
               <li>
-                <Link href="/blog">
-                  <a className="text-gray-300 hover:text-white transition-colors">Our Blog</a>
-                </Link>
+                <Link href="/blog" className="text-gray-300 hover:text-white transition-colors">Our Blog</Link>
               </li>
               {[
                 "Industrial Real Estate",
@@ -95,8 +91,8 @@ export function Footer() {
         <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-medium text-gray-500 uppercase tracking-widest">
           <p>&copy; {new Date().getFullYear()} Zola Real Estate Consultancy Rwanda Ltd.</p>
           <div className="flex space-x-8">
-            <Link href="/privacy"><a className="hover:text-white transition-colors">Privacy Policy</a></Link>
-            <Link href="/terms"><a className="hover:text-white transition-colors">Terms of Service</a></Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
           </div>
         </div>
       </div>
