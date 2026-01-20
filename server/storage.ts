@@ -54,7 +54,7 @@ export class DatabaseStorage implements IStorage {
       createTableIfMissing: true,
       errorLog: (err) => {
         // Ignore "relation already exists" errors for both the table and its indexes
-        if (err && err.code === '42P07') {
+        if (err && (err.code === '42P07' || err.message?.includes('already exists'))) {
           return;
         }
         console.error("Session store error:", err);
