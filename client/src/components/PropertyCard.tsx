@@ -28,29 +28,32 @@ export function PropertyCard({ listing }: PropertyCardProps) {
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
         <Badge className="absolute top-4 right-4 z-20 bg-accent hover:bg-accent/90">
-          {listing.status === 'available' ? 'For Rent/Sale' : listing.status}
+          {listing.offerType === 'rent' ? 'For Rent' : 'For Sale'}
         </Badge>
         <Badge variant="secondary" className="absolute top-4 left-4 z-20 backdrop-blur-md bg-white/90">
-          {listing.type}
+          {listing.category}
         </Badge>
         <div className="absolute bottom-4 left-4 z-20 text-white">
-          <p className="font-bold text-lg">{listing.price}</p>
+          <p className="font-bold text-lg">
+            {listing.price ? `RWF ${listing.price.toLocaleString()}` : 'Price on request'}
+            {listing.offerType === 'rent' && <span className="text-sm font-normal"> /month</span>}
+          </p>
         </div>
       </div>
       
       <CardHeader>
         <CardTitle className="line-clamp-1">{listing.title}</CardTitle>
         <CardDescription className="flex items-center mt-2">
-          <MapPin className="w-4 h-4 mr-1 text-accent" />
-          <span className="line-clamp-1">{listing.location}</span>
+          <Building2 className="w-4 h-4 mr-1 text-accent" />
+          <span className="line-clamp-1">{listing.category}</span>
         </CardDescription>
       </CardHeader>
       
       <CardContent className="flex-grow">
         <div className="grid grid-cols-2 gap-4 mb-4 text-sm text-muted-foreground">
           <div className="flex items-center">
-            <Building2 className="w-4 h-4 mr-2" />
-            {listing.type}
+            <Home className="w-4 h-4 mr-2" />
+            {listing.bedrooms || 0} Bed / {listing.bathrooms || 0} Bath
           </div>
           <div className="flex items-center">
             <Ruler className="w-4 h-4 mr-2" />
