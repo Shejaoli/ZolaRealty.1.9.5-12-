@@ -23,6 +23,7 @@ export const listings = pgTable("listings", {
   bedrooms: integer("bedrooms"),
   bathrooms: integer("bathrooms"),
   garages: integer("garages"),
+  location: text("location"),
   images: text("images").array(),
   createdAt: timestamp("created_at").defaultNow(),
 });

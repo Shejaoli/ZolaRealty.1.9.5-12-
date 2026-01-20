@@ -174,6 +174,7 @@ export default function AdminDashboard() {
       bedrooms: 0,
       bathrooms: 0,
       garages: 0,
+      location: "",
       image: "",
     },
   });
@@ -213,6 +214,7 @@ export default function AdminDashboard() {
       bedrooms: listing.bedrooms || 0,
       bathrooms: listing.bathrooms || 0,
       garages: listing.garages || 0,
+      location: listing.location || "",
       image: listing.image || "",
     });
     setIsListingDialogOpen(true);
@@ -498,6 +500,19 @@ export default function AdminDashboard() {
                         />
                       </div>
 
+                      <FormField
+                        control={listingForm.control}
+                        name="location"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Location</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g. Nyarutarama, Kigali" {...field} value={field.value ?? ""} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                       <FormField
                         control={listingForm.control}
                         name="description"

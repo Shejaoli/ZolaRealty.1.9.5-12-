@@ -197,7 +197,7 @@ export default function ListingDetail() {
               <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900">{listing.title}</h1>
               <div className="flex items-center text-slate-500 gap-2">
                 <MapPin className="w-5 h-5 text-accent" />
-                <span className="text-lg">Kigali, Rwanda</span>
+                <span className="text-lg">{listing.location || 'Kigali, Rwanda'}</span>
               </div>
               <div className="pt-4">
                 <span className="text-4xl font-bold text-primary">
