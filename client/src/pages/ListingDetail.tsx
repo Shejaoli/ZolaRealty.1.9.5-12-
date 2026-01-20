@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { MapPin, Building2, Ruler, Phone, Mail, CheckCircle2, ArrowLeft, Loader2 } from "lucide-react";
+import { MapPin, Building2, Ruler, Phone, Mail, CheckCircle2, ArrowLeft, Loader2, Home } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
