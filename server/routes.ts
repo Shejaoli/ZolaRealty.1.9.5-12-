@@ -305,6 +305,12 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/admin/leads/:id", requireAdmin, async (req, res) => {
+    const lead = await storage.getLead(Number(req.params.id));
+    if (!lead) return res.status(404).json({ message: "Lead not found" });
+    res.json(lead);
+  });
+
   // Backward compatibility routes for old frontend
   app.get("/api/admin/contacts", requireAdmin, async (req, res) => {
     const leads = await storage.getLeads();
@@ -322,7 +328,7 @@ export async function registerRoutes(
       return res.status(403).json({ message: "Only owners can manage users" });
     }
     const usersData = await storage.getUsers();
-    res.json(usersData.map(({ password, ...u }) => u));
+    res.json(usersData.map(({ password, ...u }: any) => u));
   });
 
   app.post("/api/admin/users", requireAdmin, async (req, res) => {
@@ -333,7 +339,7 @@ export async function registerRoutes(
       const existing = await storage.getUserByUsername(req.body.username);
       if (existing) return res.status(400).json({ message: "Username already exists" });
       const user = await storage.createUser(req.body);
-      const { password, ...userWithoutPassword } = user;
+      const { password, ...userWithoutPassword } = user as any;
       res.status(201).json(userWithoutPassword);
     } catch (err) {
       res.status(500).json({ message: "Failed to create user" });
@@ -350,8 +356,8 @@ export async function registerRoutes(
     }
     // Prevent deleting the last owner
     const allUsers = await storage.getUsers();
-    const owners = allUsers.filter(u => u.role === "owner");
-    const userToDelete = allUsers.find(u => u.id === id);
+    const owners = allUsers.filter((u: any) => u.role === "owner");
+    const userToDelete = allUsers.find((u: any) => u.id === id);
     if (userToDelete?.role === "owner" && owners.length <= 1) {
       return res.status(400).json({ message: "Cannot delete the last owner" });
     }

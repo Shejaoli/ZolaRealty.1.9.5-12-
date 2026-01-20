@@ -25,16 +25,16 @@ export function setupAuth(app: Express) {
 
   app.use(session({
     name: "repl.sid",
-    secret: "super_secret_key_change_later",
+    secret: process.env.SESSION_SECRET || "super_secret_key_change_later",
     resave: false,
     saveUninitialized: false,
     proxy: true,
     store: storage.sessionStore,
     cookie: {
       httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 1000 * 60 * 60 * 6
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 1000 * 60 * 60 * 24 * 7 // 1 week
     }
   }));
 
