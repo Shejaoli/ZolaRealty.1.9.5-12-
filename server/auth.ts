@@ -21,20 +21,19 @@ export async function comparePasswords(supplied: string, hashed: string) {
 }
 
 export function setupAuth(app: Express) {
+  app.set("trust proxy", 1);
+
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "zola-secret-key",
     resave: false,
     saveUninitialized: false,
     store: storage.sessionStore,
     cookie: {
-      secure: (app as any).get("env") === "production",
+      secure: false, // Replit proxy handles SSL, but we keep this false for compatibility
+      sameSite: "lax",
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
     },
   };
-
-  if ((app as any).get("env") === "production") {
-    (app as any).set("trust proxy", 1);
-  }
 
   app.use(session(sessionSettings));
   app.use(passport.initialize());
@@ -87,8 +86,17 @@ export function setupAuth(app: Express) {
     }
   });
 
-  app.post("/api/login", passport.authenticate("local"), (req, res) => {
-    res.status(200).json(req.user);
+  app.post("/api/login", (req, res, next) => {
+    passport.authenticate("local", (err: any, user: any) => {
+      if (err) return next(err);
+      if (!user) return res.status(401).send("Invalid credentials");
+      req.login(user, (err) => {
+        if (err) return next(err);
+        req.session.save(() => {
+          res.status(200).json(user);
+        });
+      });
+    })(req, res, next);
   });
 
   app.post("/api/logout", (req, res, next) => {
