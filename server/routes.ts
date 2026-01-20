@@ -124,8 +124,7 @@ export async function registerRoutes(
   });
 
   // Image Upload Route
-  app.post("/api/admin/upload", upload.single("image"), async (req: any, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.post("/api/admin/upload", requireAdmin, upload.single("image"), async (req: any, res) => {
     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
 
     try {
@@ -153,19 +152,18 @@ export async function registerRoutes(
   });
 
   // Listings Routes
-  app.get(api.listings.list.path, async (req, res) => {
+  app.get(api.listings.list.path, requireAdmin, async (req, res) => {
     const listings = await storage.getListings();
     res.json(listings);
   });
 
-  app.get(api.listings.get.path, async (req, res) => {
+  app.get(api.listings.get.path, requireAdmin, async (req, res) => {
     const listing = await storage.getListing(Number(req.params.id));
     if (!listing) return res.status(404).json({ message: "Listing not found" });
     res.json(listing);
   });
 
-  app.post(api.listings.create.path, async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.post(api.listings.create.path, requireAdmin, async (req, res) => {
     try {
       const input = api.listings.create.input.parse(req.body);
       const listing = await storage.createListing(input);
@@ -179,8 +177,7 @@ export async function registerRoutes(
     }
   });
 
-  app.put(api.listings.update.path, async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.put(api.listings.update.path, requireAdmin, async (req, res) => {
     try {
       const input = api.listings.update.input.parse(req.body);
       const listing = await storage.updateListing(Number(req.params.id), input);
@@ -194,8 +191,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete(api.listings.delete.path, async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.delete(api.listings.delete.path, requireAdmin, async (req, res) => {
     await storage.deleteListing(Number(req.params.id));
     res.status(204).send();
   });
@@ -215,8 +211,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get(api.contacts.list.path, async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.get(api.contacts.list.path, requireAdmin, async (req, res) => {
     const contacts = await storage.getContacts();
     res.json(contacts);
   });
@@ -233,8 +228,7 @@ export async function registerRoutes(
     res.json(post);
   });
 
-  app.post(api.posts.create.path, async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.post(api.posts.create.path, requireAdmin, async (req, res) => {
     try {
       const input = api.posts.create.input.parse(req.body);
       const post = await storage.createPost(input);
@@ -248,8 +242,7 @@ export async function registerRoutes(
     }
   });
 
-  app.put(api.posts.update.path, async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.put(api.posts.update.path, requireAdmin, async (req, res) => {
     try {
       const input = api.posts.update.input.parse(req.body);
       const post = await storage.updatePost(Number(req.params.id), input);
@@ -263,8 +256,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete(api.posts.delete.path, async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.delete(api.posts.delete.path, requireAdmin, async (req, res) => {
     await storage.deletePost(Number(req.params.id));
     res.status(204).send();
   });
@@ -301,23 +293,22 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/admin/leads", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.get("/api/admin/leads", requireAdmin, async (req, res) => {
     const leads = await storage.getLeads();
     res.json(leads);
   });
 
   // Admin User Management Routes (OWNER only)
-  app.get("/api/admin/users", async (req, res) => {
-    if (!req.isAuthenticated() || (req.user as any).role !== "owner") {
+  app.get("/api/admin/users", requireAdmin, async (req, res) => {
+    if ((req.user as any).role !== "owner") {
       return res.status(403).json({ message: "Only owners can manage users" });
     }
     const usersData = await storage.getUsers();
     res.json(usersData.map(({ password, ...u }) => u));
   });
 
-  app.post("/api/admin/users", async (req, res) => {
-    if (!req.isAuthenticated() || (req.user as any).role !== "owner") {
+  app.post("/api/admin/users", requireAdmin, async (req, res) => {
+    if ((req.user as any).role !== "owner") {
       return res.status(403).json({ message: "Only owners can manage users" });
     }
     try {
@@ -331,8 +322,8 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/admin/users/:id", async (req, res) => {
-    if (!req.isAuthenticated() || (req.user as any).role !== "owner") {
+  app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
+    if ((req.user as any).role !== "owner") {
       return res.status(403).json({ message: "Only owners can manage users" });
     }
     const id = Number(req.params.id);
