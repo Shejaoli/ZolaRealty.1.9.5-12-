@@ -521,7 +521,7 @@ export default function AdminDashboard() {
                         name="image"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Image</FormLabel>
+                            <FormLabel>Gallery Images</FormLabel>
                             <FormControl>
                               <div className="space-y-4">
                                 <div 
@@ -532,48 +532,67 @@ export default function AdminDashboard() {
                                 >
                                   {isUploading ? (
                                     <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-                                  ) : field.value ? (
-                                    <div className="relative group inline-block">
-                                      <img 
-                                        src={field.value} 
-                                        alt="Preview" 
-                                        className="max-h-32 rounded-md mx-auto" 
-                                      />
-                                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-md transition-opacity">
-                                        <Upload className="h-6 w-6 text-white" />
-                                      </div>
-                                    </div>
                                   ) : (
                                     <div className="space-y-2">
                                       <Upload className="h-8 w-8 mx-auto text-gray-400" />
                                       <div className="text-sm text-gray-600">
-                                        <span className="font-semibold text-primary">Click to upload</span>
+                                        <span className="font-semibold text-primary">Click to upload image</span>
                                       </div>
                                     </div>
                                   )}
                                   <input 
                                     type="file" 
-                                    className="hidden" 
                                     ref={listingFileRef}
+                                    className="hidden" 
                                     accept="image/*"
-                                    onChange={(e) => {
+                                    onChange={async (e) => {
                                       const file = e.target.files?.[0];
-                                      if (file) handleImageUpload(file, listingForm);
+                                      if (file) {
+                                        setIsUploading(true);
+                                        try {
+                                          const formData = new FormData();
+                                          formData.append("image", file);
+                                          const res = await fetch("/api/admin/upload", {
+                                            method: "POST",
+                                            body: formData,
+                                          });
+                                          if (!res.ok) throw new Error("Upload failed");
+                                          const { url } = await res.json();
+                                          setListingImages(prev => [...prev, url]);
+                                          if (!field.value) field.onChange(url);
+                                          toast({ title: "Success", description: "Image added to gallery" });
+                                        } catch (err) {
+                                          toast({ title: "Upload failed", variant: "destructive" });
+                                        } finally {
+                                          setIsUploading(false);
+                                        }
+                                      }
                                     }}
                                   />
                                 </div>
-                                {field.value && (
-                                  <div className="flex items-center justify-between text-xs text-gray-500 bg-gray-50 p-2 rounded border">
-                                    <span className="truncate max-w-[200px]">{field.value}</span>
-                                    <Button 
-                                      type="button" 
-                                      variant="ghost" 
-                                      size="icon" 
-                                      className="h-6 w-6"
-                                      onClick={() => field.onChange("")}
-                                    >
-                                      <X className="h-3 w-3" />
-                                    </Button>
+                                
+                                {listingImages.length > 0 && (
+                                  <div className="grid grid-cols-3 gap-4">
+                                    {listingImages.map((url, idx) => (
+                                      <div key={idx} className="relative group aspect-video rounded-md overflow-hidden border">
+                                        <img src={url} alt="Gallery" className="w-full h-full object-cover" />
+                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                          <Button 
+                                            type="button" 
+                                            variant="destructive" 
+                                            size="icon" 
+                                            className="h-8 w-8"
+                                            onClick={() => {
+                                              const newImages = listingImages.filter((_, i) => i !== idx);
+                                              setListingImages(newImages);
+                                              if (field.value === url) field.onChange(newImages[0] || "");
+                                            }}
+                                          >
+                                            <Trash2 className="h-4 w-4" />
+                                          </Button>
+                                        </div>
+                                      </div>
+                                    ))}
                                   </div>
                                 )}
                               </div>
