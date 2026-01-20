@@ -2,15 +2,6 @@ import { Layout } from "@/components/layout/Layout";
 import { PropertyCard } from "@/components/PropertyCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
-import { Search, Building, Factory, Home, Loader2 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { Listing } from "@shared/schema";
-
-import { Layout } from "@/components/layout/Layout";
-import { PropertyCard } from "@/components/PropertyCard";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useState, useEffect } from "react";
 import { Search, Building, Factory, Home, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
