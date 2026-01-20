@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Phone, Mail } from "lucide-react";
+import { Menu, Phone, Mail, User } from "lucide-react";
 import { FaLinkedin, FaInstagram, FaFacebook } from "react-icons/fa";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -93,6 +93,11 @@ export function Navbar() {
               {item.label}
             </Link>
           ))}
+          <Link href="/admin">
+            <Button variant="ghost" size="icon" className="text-foreground hover:text-accent">
+              <User className="w-5 h-5" />
+            </Button>
+          </Link>
           <Link href="/contact">
             <Button variant="accent" size="sm">Get in Touch</Button>
           </Link>
@@ -119,10 +124,11 @@ export function Navbar() {
                         setIsOpen(false);
                       }
                     }}
-                    className={`text-lg font-medium hover:text-accent ${
+                    className={`text-lg font-medium hover:text-accent flex items-center gap-2 ${
                       location === item.href ? "text-accent" : "text-foreground"
                     }`}
                   >
+                    {item.label === "Admin" && <User className="w-5 h-5" />}
                     {item.label}
                   </Link>
                 ))}
