@@ -67,7 +67,10 @@ export default function ListingDetail() {
     );
   }
 
-  const images = listing.image ? [listing.image] : [];
+  const images = listing.images && listing.images.length > 0 
+    ? listing.images.map(img => img.startsWith('http') || img.startsWith('/') ? img : `/uploads/original/${img}`)
+    : listing.image ? [listing.image.startsWith('http') || listing.image.startsWith('/') ? listing.image : `/uploads/original/${listing.image}`] : [];
+
   const features: string[] = [];
 
   const onSubmit = (data: FormValues) => {
@@ -96,13 +99,29 @@ export default function ListingDetail() {
             
             {/* Gallery */}
             <div className="space-y-4">
-              <div className="aspect-video rounded-2xl overflow-hidden bg-muted relative">
+              <div className="aspect-video rounded-2xl overflow-hidden bg-muted relative border shadow-sm">
                 <img 
                   src={images[activeImageIndex] || "https://images.unsplash.com/photo-1582407947304-fd86f028f716"} 
                   alt={listing.title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-all duration-500"
                 />
               </div>
+              
+              {images.length > 1 && (
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                  {images.map((img, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveImageIndex(idx)}
+                      className={`aspect-square rounded-lg overflow-hidden border-2 transition-all ${
+                        activeImageIndex === idx ? "border-primary ring-2 ring-primary/20" : "border-transparent opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      <img src={img} alt={`${listing.title} ${idx + 1}`} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Details */}

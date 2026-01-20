@@ -26,6 +26,7 @@ export default function AdminDashboard() {
   const listingFileRef = useRef<HTMLInputElement>(null);
   const blogFileRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [listingImages, setListingImages] = useState<string[]>([]);
 
   const { data: user, isLoading: userLoading } = useQuery<User>({
     queryKey: ["/api/admin/me"],
@@ -200,6 +201,7 @@ export default function AdminDashboard() {
 
   function handleEditListing(listing: Listing) {
     setEditingListing(listing);
+    setListingImages(listing.images || []);
     listingForm.reset({
       title: listing.title,
       description: listing.description || "",
@@ -228,10 +230,11 @@ export default function AdminDashboard() {
   }
 
   function onListingSubmit(data: InsertListing) {
+    const finalData = { ...data, images: listingImages };
     if (editingListing) {
-      updateListingMutation.mutate({ id: editingListing.id, data });
+      updateListingMutation.mutate({ id: editingListing.id, data: finalData });
     } else {
-      createListingMutation.mutate(data);
+      createListingMutation.mutate(finalData);
     }
   }
 
