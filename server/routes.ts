@@ -97,16 +97,16 @@ export async function registerRoutes(
     let filtered = allListings.filter(l => {
       if (q) {
         const query = q.toLowerCase();
-        if (!l.title.toLowerCase().includes(query) && !l.description.toLowerCase().includes(query)) {
+        if (!l.title.toLowerCase().includes(query) && !(l.description || "").toLowerCase().includes(query)) {
           return false;
         }
       }
       
       if (minPrice !== undefined || maxPrice !== undefined) {
-        // Extract numeric value from price string (e.g. "$1,200/mo" -> 1200)
-        const numericPrice = Number(l.price.replace(/[^0-9]/g, ''));
-        if (minPrice !== undefined && numericPrice < minPrice) return false;
-        if (maxPrice !== undefined && numericPrice > maxPrice) return false;
+        // Handle numeric or string price
+        const priceValue = typeof l.price === 'number' ? l.price : Number((l.price || "0").replace(/[^0-9.]/g, ''));
+        if (minPrice !== undefined && priceValue < minPrice) return false;
+        if (maxPrice !== undefined && priceValue > maxPrice) return false;
       }
       
       return true;
