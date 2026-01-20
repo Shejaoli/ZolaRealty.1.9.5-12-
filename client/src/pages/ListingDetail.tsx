@@ -104,13 +104,13 @@ export default function ListingDetail() {
     <Layout>
       {/* Hero Gallery Section */}
       <section className="relative h-[60vh] md:h-[70vh] bg-slate-900 overflow-hidden">
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 bg-slate-800 flex items-center justify-center">
           <img 
             src={images[activeImageIndex]} 
             alt={listing.title}
-            className="w-full h-full object-cover transition-all duration-700"
+            className="max-w-full max-h-full object-contain transition-all duration-700 shadow-2xl"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-slate-900/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent pointer-events-none" />
         </div>
 
         {/* Gallery Controls */}
