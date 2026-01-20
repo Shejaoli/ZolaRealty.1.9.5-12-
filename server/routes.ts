@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertLeadSchema, insertListingSchema } from "@shared/schema";
+import { insertLeadSchema, insertListingSchema, insertBlogSchema } from "@shared/schema";
 import express from "express";
 import path from "path";
 import fs from "fs/promises";
@@ -136,6 +136,46 @@ export async function registerRoutes(
       res.status(204).end();
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to delete listing" });
+    }
+  });
+
+  // Admin Blogs CRUD
+  app.get("/api/admin/blogs", requireAdmin, async (_req, res) => {
+    const posts = await storage.getBlogs();
+    res.json(posts);
+  });
+
+  app.post("/api/admin/blogs", requireAdmin, async (req, res) => {
+    try {
+      const input = insertBlogSchema.parse(req.body);
+      const existing = await storage.getBlogBySlug(input.slug);
+      if (existing) {
+        return res.status(400).json({ message: "Slug already exists" });
+      }
+      const post = await storage.createBlog(input);
+      res.status(201).json(post);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to create blog post" });
+    }
+  });
+
+  app.patch("/api/admin/blogs/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const post = await storage.updateBlog(id, req.body);
+      res.json(post);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to update blog post" });
+    }
+  });
+
+  app.delete("/api/admin/blogs/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteBlog(id);
+      res.status(204).end();
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to delete blog post" });
     }
   });
 

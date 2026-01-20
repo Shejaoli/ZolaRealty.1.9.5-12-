@@ -6,19 +6,22 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertListingSchema, type Listing, type InsertListing, type User } from "@shared/schema";
+import { insertListingSchema, insertBlogSchema, type Listing, type InsertListing, type Blog, type InsertBlog, type User } from "@shared/schema";
 import { useState } from "react";
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [editingListing, setEditingListing] = useState<Listing | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
+  const [isListingDialogOpen, setIsListingDialogOpen] = useState(false);
+  const [isBlogDialogOpen, setIsBlogDialogOpen] = useState(false);
 
   const { data: user, isLoading: userLoading } = useQuery<User>({
     queryKey: ["/api/admin/me"],
@@ -30,7 +33,13 @@ export default function AdminDashboard() {
     enabled: !!user,
   });
 
-  const createMutation = useMutation({
+  const { data: blogs, isLoading: blogsLoading } = useQuery<Blog[]>({
+    queryKey: ["/api/admin/blogs"],
+    enabled: !!user,
+  });
+
+  // Listing Mutations
+  const createListingMutation = useMutation({
     mutationFn: async (data: InsertListing) => {
       const res = await apiRequest("POST", "/api/admin/listings", data);
       return res.json();
@@ -38,12 +47,12 @@ export default function AdminDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/listings"] });
       toast({ title: "Success", description: "Listing created successfully" });
-      setIsDialogOpen(false);
-      form.reset();
+      setIsListingDialogOpen(false);
+      listingForm.reset();
     },
   });
 
-  const updateMutation = useMutation({
+  const updateListingMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: Partial<InsertListing> }) => {
       const res = await apiRequest("PATCH", `/api/admin/listings/${id}`, data);
       return res.json();
@@ -51,13 +60,13 @@ export default function AdminDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/listings"] });
       toast({ title: "Success", description: "Listing updated successfully" });
-      setIsDialogOpen(false);
+      setIsListingDialogOpen(false);
       setEditingListing(null);
-      form.reset();
+      listingForm.reset();
     },
   });
 
-  const deleteMutation = useMutation({
+  const deleteListingMutation = useMutation({
     mutationFn: async (id: number) => {
       await apiRequest("DELETE", `/api/admin/listings/${id}`);
     },
@@ -67,12 +76,60 @@ export default function AdminDashboard() {
     },
   });
 
-  const form = useForm<InsertListing>({
+  // Blog Mutations
+  const createBlogMutation = useMutation({
+    mutationFn: async (data: InsertBlog) => {
+      const res = await apiRequest("POST", "/api/admin/blogs", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blogs"] });
+      toast({ title: "Success", description: "Blog post created successfully" });
+      setIsBlogDialogOpen(false);
+      blogForm.reset();
+    },
+  });
+
+  const updateBlogMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<InsertBlog> }) => {
+      const res = await apiRequest("PATCH", `/api/admin/blogs/${id}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blogs"] });
+      toast({ title: "Success", description: "Blog post updated successfully" });
+      setIsBlogDialogOpen(false);
+      setEditingBlog(null);
+      blogForm.reset();
+    },
+  });
+
+  const deleteBlogMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/admin/blogs/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blogs"] });
+      toast({ title: "Success", description: "Blog post deleted successfully" });
+    },
+  });
+
+  const listingForm = useForm<InsertListing>({
     resolver: zodResolver(insertListingSchema),
     defaultValues: {
       title: "",
       description: "",
       price: 0,
+      image: "",
+    },
+  });
+
+  const blogForm = useForm<InsertBlog>({
+    resolver: zodResolver(insertBlogSchema),
+    defaultValues: {
+      title: "",
+      slug: "",
+      content: "",
       image: "",
     },
   });
@@ -88,22 +145,41 @@ export default function AdminDashboard() {
     }
   }
 
-  function handleEdit(listing: Listing) {
+  function handleEditListing(listing: Listing) {
     setEditingListing(listing);
-    form.reset({
+    listingForm.reset({
       title: listing.title,
       description: listing.description || "",
       price: listing.price || 0,
       image: listing.image || "",
     });
-    setIsDialogOpen(true);
+    setIsListingDialogOpen(true);
   }
 
-  function onSubmit(data: InsertListing) {
+  function handleEditBlog(blog: Blog) {
+    setEditingBlog(blog);
+    blogForm.reset({
+      title: blog.title,
+      slug: blog.slug,
+      content: blog.content || "",
+      image: blog.image || "",
+    });
+    setIsBlogDialogOpen(true);
+  }
+
+  function onListingSubmit(data: InsertListing) {
     if (editingListing) {
-      updateMutation.mutate({ id: editingListing.id, data });
+      updateListingMutation.mutate({ id: editingListing.id, data });
     } else {
-      createMutation.mutate(data);
+      createListingMutation.mutate(data);
+    }
+  }
+
+  function onBlogSubmit(data: InsertBlog) {
+    if (editingBlog) {
+      updateBlogMutation.mutate({ id: editingBlog.id, data });
+    } else {
+      createBlogMutation.mutate(data);
     }
   }
 
@@ -155,8 +231,8 @@ export default function AdminDashboard() {
               <FileText className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">Manage Blogs</div>
-              <p className="text-xs text-muted-foreground mt-1">Placeholder for blogs management</p>
+              <div className="text-2xl font-bold">{blogs?.length || 0}</div>
+              <p className="text-xs text-muted-foreground mt-1">Total blog posts</p>
             </CardContent>
           </Card>
 
@@ -172,162 +248,310 @@ export default function AdminDashboard() {
           </Card>
         </div>
 
-        <section className="bg-white rounded-lg shadow-sm border p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-primary" />
-              Manage Listings
-            </h2>
-            <Dialog open={isDialogOpen} onOpenChange={(open) => {
-              setIsDialogOpen(open);
-              if (!open) {
-                setEditingListing(null);
-                form.reset();
-              }
-            }}>
-              <DialogTrigger asChild>
-                <Button className="flex items-center gap-2">
-                  <Plus className="h-4 w-4" />
-                  Add Listing
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>{editingListing ? "Edit Listing" : "Add New Listing"}</DialogTitle>
-                </DialogHeader>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                    <FormField
-                      control={form.control}
-                      name="title"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Title</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Property title" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="price"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Price</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="number" 
-                              placeholder="Price" 
-                              {...field} 
-                              value={field.value ?? ""} 
-                              onChange={e => field.onChange(e.target.value === "" ? 0 : parseFloat(e.target.value))} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="description"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Description</FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Property description" 
-                              {...field} 
-                              value={field.value ?? ""}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="image"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Image URL</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Image URL" 
-                              {...field} 
-                              value={field.value ?? ""}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <Button type="submit" className="w-full" disabled={createMutation.isPending || updateMutation.isPending}>
-                      {createMutation.isPending || updateMutation.isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        editingListing ? "Update Listing" : "Create Listing"
-                      )}
-                    </Button>
-                  </form>
-                </Form>
-              </DialogContent>
-            </Dialog>
-          </div>
+        <Tabs defaultValue="listings" className="space-y-6">
+          <TabsList className="bg-white border w-full justify-start h-auto p-1 gap-1">
+            <TabsTrigger value="listings" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground flex items-center gap-2 px-4 py-2">
+              <Building2 className="h-4 w-4" />
+              Listings
+            </TabsTrigger>
+            <TabsTrigger value="blogs" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground flex items-center gap-2 px-4 py-2">
+              <FileText className="h-4 w-4" />
+              Blogs
+            </TabsTrigger>
+          </TabsList>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b bg-gray-50">
-                  <th className="p-3 text-sm font-semibold">Title</th>
-                  <th className="p-3 text-sm font-semibold">Price</th>
-                  <th className="p-3 text-sm font-semibold">Created At</th>
-                  <th className="p-3 text-sm font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {listingsLoading ? (
-                  <tr>
-                    <td colSpan={4} className="p-8 text-center">
-                      <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-                    </td>
+          <TabsContent value="listings" className="bg-white rounded-lg shadow-sm border p-6 m-0">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                <Building2 className="h-5 w-5 text-primary" />
+                Manage Listings
+              </h2>
+              <Dialog open={isListingDialogOpen} onOpenChange={(open) => {
+                setIsListingDialogOpen(open);
+                if (!open) {
+                  setEditingListing(null);
+                  listingForm.reset();
+                }
+              }}>
+                <DialogTrigger asChild>
+                  <Button className="flex items-center gap-2">
+                    <Plus className="h-4 w-4" />
+                    Add Listing
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>{editingListing ? "Edit Listing" : "Add New Listing"}</DialogTitle>
+                  </DialogHeader>
+                  <Form {...listingForm}>
+                    <form onSubmit={listingForm.handleSubmit(onListingSubmit)} className="space-y-4">
+                      <FormField
+                        control={listingForm.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Title</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Property title" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={listingForm.control}
+                        name="price"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Price</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="number" 
+                                placeholder="Price" 
+                                {...field} 
+                                value={field.value ?? ""} 
+                                onChange={e => field.onChange(e.target.value === "" ? 0 : parseFloat(e.target.value))} 
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={listingForm.control}
+                        name="description"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Description</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="Property description" 
+                                {...field} 
+                                value={field.value ?? ""}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={listingForm.control}
+                        name="image"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Image URL</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="Image URL" 
+                                {...field} 
+                                value={field.value ?? ""}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button type="submit" className="w-full" disabled={createListingMutation.isPending || updateListingMutation.isPending}>
+                        {createListingMutation.isPending || updateListingMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          editingListing ? "Update Listing" : "Create Listing"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b bg-gray-50">
+                    <th className="p-3 text-sm font-semibold">Title</th>
+                    <th className="p-3 text-sm font-semibold">Price</th>
+                    <th className="p-3 text-sm font-semibold text-right">Actions</th>
                   </tr>
-                ) : listings?.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="p-8 text-center text-gray-500">
-                      No listings found. Start by adding one.
-                    </td>
-                  </tr>
-                ) : (
-                  listings?.map((listing) => (
-                    <tr key={listing.id} className="border-b hover:bg-gray-50/50">
-                      <td className="p-3 text-sm font-medium">{listing.title}</td>
-                      <td className="p-3 text-sm">${listing.price?.toLocaleString()}</td>
-                      <td className="p-3 text-sm text-gray-500">
-                        {listing.createdAt ? new Date(listing.createdAt).toLocaleDateString() : 'N/A'}
-                      </td>
-                      <td className="p-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => handleEdit(listing)}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" onClick={() => {
-                            if (confirm("Are you sure you want to delete this listing?")) {
-                              deleteMutation.mutate(listing.id);
-                            }
-                          }} className="text-destructive hover:text-destructive">
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                </thead>
+                <tbody>
+                  {listingsLoading ? (
+                    <tr>
+                      <td colSpan={3} className="p-8 text-center">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                  ) : listings?.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="p-8 text-center text-gray-500">
+                        No listings found. Start by adding one.
+                      </td>
+                    </tr>
+                  ) : (
+                    listings?.map((listing) => (
+                      <tr key={listing.id} className="border-b hover:bg-gray-50/50">
+                        <td className="p-3 text-sm font-medium">{listing.title}</td>
+                        <td className="p-3 text-sm">${listing.price?.toLocaleString()}</td>
+                        <td className="p-3 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button variant="ghost" size="icon" onClick={() => handleEditListing(listing)}>
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => {
+                              if (confirm("Are you sure you want to delete this listing?")) {
+                                deleteListingMutation.mutate(listing.id);
+                              }
+                            }} className="text-destructive hover:text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="blogs" className="bg-white rounded-lg shadow-sm border p-6 m-0">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                <FileText className="h-5 w-5 text-primary" />
+                Manage Blogs
+              </h2>
+              <Dialog open={isBlogDialogOpen} onOpenChange={(open) => {
+                setIsBlogDialogOpen(open);
+                if (!open) {
+                  setEditingBlog(null);
+                  blogForm.reset();
+                }
+              }}>
+                <DialogTrigger asChild>
+                  <Button className="flex items-center gap-2">
+                    <Plus className="h-4 w-4" />
+                    Add Blog Post
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[600px]">
+                  <DialogHeader>
+                    <DialogTitle>{editingBlog ? "Edit Blog Post" : "Add New Blog Post"}</DialogTitle>
+                  </DialogHeader>
+                  <Form {...blogForm}>
+                    <form onSubmit={blogForm.handleSubmit(onBlogSubmit)} className="space-y-4">
+                      <FormField
+                        control={blogForm.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Title</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Blog title" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={blogForm.control}
+                        name="slug"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Slug</FormLabel>
+                            <FormControl>
+                              <Input placeholder="blog-post-slug" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={blogForm.control}
+                        name="image"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Cover Image URL</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Image URL" {...field} value={field.value ?? ""} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={blogForm.control}
+                        name="content"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Content</FormLabel>
+                            <FormControl>
+                              <Textarea placeholder="Blog content" className="min-h-[200px]" {...field} value={field.value ?? ""} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button type="submit" className="w-full" disabled={createBlogMutation.isPending || updateBlogMutation.isPending}>
+                        {createBlogMutation.isPending || updateBlogMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          editingBlog ? "Update Post" : "Create Post"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b bg-gray-50">
+                    <th className="p-3 text-sm font-semibold">Title</th>
+                    <th className="p-3 text-sm font-semibold">Slug</th>
+                    <th className="p-3 text-sm font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {blogsLoading ? (
+                    <tr>
+                      <td colSpan={3} className="p-8 text-center">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                      </td>
+                    </tr>
+                  ) : blogs?.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="p-8 text-center text-gray-500">
+                        No blog posts found. Start by adding one.
+                      </td>
+                    </tr>
+                  ) : (
+                    blogs?.map((blog) => (
+                      <tr key={blog.id} className="border-b hover:bg-gray-50/50">
+                        <td className="p-3 text-sm font-medium">{blog.title}</td>
+                        <td className="p-3 text-sm text-gray-500">{blog.slug}</td>
+                        <td className="p-3 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button variant="ghost" size="icon" onClick={() => handleEditBlog(blog)}>
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" onClick={() => {
+                              if (confirm("Are you sure you want to delete this blog post?")) {
+                                deleteBlogMutation.mutate(blog.id);
+                              }
+                            }} className="text-destructive hover:text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
+        </Tabs>
       </main>
     </div>
   );
