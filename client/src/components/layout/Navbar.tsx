@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Phone, Mail } from "lucide-react";
+import { Menu, Phone, Mail, User } from "lucide-react";
 import { FaLinkedin, FaInstagram, FaFacebook } from "react-icons/fa";
 import { useState } from "react";
 
@@ -50,6 +50,11 @@ export function Navbar() {
             <span className="flex items-center"><Mail className="w-3 h-3 mr-2" /> zolarealestateconsultancy@gmail.com</span>
           </div>
           <div className="flex items-center space-x-4">
+            <Link href="/admin/login">
+              <Button variant="ghost" size="icon" className="h-6 w-6 text-primary-foreground/70 hover:text-accent transition-colors" title="Admin Login">
+                <User className="w-3 h-3" />
+              </Button>
+            </Link>
             <span>Kigali, Rwanda</span>
             <div className="flex items-center space-x-3 border-l border-primary-foreground/20 pl-4 ml-4">
               {socialLinks.map((social, idx) => (
