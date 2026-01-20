@@ -14,8 +14,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Building2, FileText, Plus, Image as ImageIcon, Trash2, Edit2, X, Users } from "lucide-react";
+import { format } from "date-fns";
+import { Loader2, Building2, FileText, Plus, Image as ImageIcon, Trash2, Edit2, X, Users, MessageSquare } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { Link } from "wouter";
 
 export default function Admin() {
   const { toast } = useToast();
@@ -31,6 +33,10 @@ export default function Admin() {
 
   const { data: posts, isLoading: postsLoading } = useQuery<Post[]>({
     queryKey: ["/api/posts"],
+  });
+
+  const { data: leads, isLoading: leadsLoading } = useQuery<any[]>({
+    queryKey: ["/api/admin/leads"],
   });
 
   const { data: usersData, isLoading: usersLoading } = useQuery<User[]>({
@@ -247,7 +253,7 @@ export default function Admin() {
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className={`grid w-full ${isOwner ? 'grid-cols-3' : 'grid-cols-2'} mb-8`}>
+            <TabsList className={`grid w-full ${isOwner ? 'grid-cols-4' : 'grid-cols-3'} mb-8`}>
               <TabsTrigger value="listing" className="flex items-center gap-2">
                 <Building2 className="w-4 h-4" />
                 Property Listings
@@ -255,6 +261,10 @@ export default function Admin() {
               <TabsTrigger value="post" className="flex items-center gap-2">
                 <FileText className="w-4 h-4" />
                 Blog Posts
+              </TabsTrigger>
+              <TabsTrigger value="leads" className="flex items-center gap-2">
+                <MessageSquare className="w-4 h-4" />
+                Leads
               </TabsTrigger>
               {isOwner && (
                 <TabsTrigger value="users" className="flex items-center gap-2">
@@ -549,7 +559,6 @@ export default function Admin() {
                           </FormItem>
                         )}
                       />
-
                       <FormField
                         control={postForm.control}
                         name="slug"
@@ -557,16 +566,25 @@ export default function Admin() {
                           <FormItem>
                             <FormLabel>Slug</FormLabel>
                             <FormControl>
-                              <Input 
-                                placeholder="url-slug" 
-                                {...field} 
-                              />
+                              <Input placeholder="post-slug" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-
+                      <FormField
+                        control={postForm.control}
+                        name="summary"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Summary</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Short summary for the card..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                       <FormField
                         control={postForm.control}
                         name="content"
@@ -574,22 +592,17 @@ export default function Admin() {
                           <FormItem>
                             <FormLabel>Content</FormLabel>
                             <FormControl>
-                              <Textarea 
-                                placeholder="What do you want to talk about?" 
-                                className="min-h-[200px]" 
-                                {...field} 
-                              />
+                              <Textarea placeholder="Post content..." className="min-h-[200px]" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-
                       <div className="space-y-4">
-                        <FormLabel>Image</FormLabel>
+                        <FormLabel>Cover Image</FormLabel>
                         {postForm.watch("image") && (
                           <div className="relative aspect-video rounded-md overflow-hidden border max-w-sm">
-                            <img src={postForm.watch("image")!} alt="Post" className="object-cover w-full h-full" />
+                            <img src={postForm.watch("image")!} alt="Cover" className="object-cover w-full h-full" />
                             <button
                               type="button"
                               className="absolute top-1 right-1 p-1 bg-destructive rounded-full text-white"
@@ -599,39 +612,16 @@ export default function Admin() {
                             </button>
                           </div>
                         )}
-                        <label className="flex flex-col items-center justify-center w-32 h-32 rounded-md border border-dashed cursor-pointer hover:bg-muted/50">
+                        <label className="flex flex-col items-center justify-center w-32 aspect-square rounded-md border border-dashed cursor-pointer hover:bg-muted/50">
                           <ImageIcon className="w-6 h-6 text-muted-foreground" />
-                          <span className="text-xs mt-1">Upload Image</span>
+                          <span className="text-xs mt-1">Upload</span>
                           <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageUpload(e, "post")} />
                         </label>
                       </div>
-
-                      <div className="flex items-center gap-3 pt-4">
-                        <FormField
-                          control={postForm.control}
-                          name="published"
-                          render={({ field }) => (
-                            <FormItem className="flex items-center space-x-2 space-y-0">
-                              <FormControl>
-                                <Switch checked={!!field.value} onCheckedChange={field.onChange} />
-                              </FormControl>
-                              <FormLabel>Public</FormLabel>
-                            </FormItem>
-                          )}
-                        />
-                        <Button 
-                          type="submit" 
-                          className="ml-auto px-8" 
-                          disabled={createPostMutation.isPending}
-                          data-testid="button-create-post"
-                        >
-                          {createPostMutation.isPending ? (
-                            <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                          ) : (
-                            editingPost ? "Update Post" : "Create Post"
-                          )}
-                        </Button>
-                      </div>
+                      <Button type="submit" className="w-full" disabled={createPostMutation.isPending}>
+                        {createPostMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                        {editingPost ? "Update Post" : "Create Post"}
+                      </Button>
                     </form>
                   </Form>
                 </CardContent>
@@ -652,7 +642,6 @@ export default function Admin() {
                         <thead className="text-xs text-muted-foreground uppercase border-b">
                           <tr>
                             <th className="px-4 py-3">Title</th>
-                            <th className="px-4 py-3">Published</th>
                             <th className="px-4 py-3 text-right">Actions</th>
                           </tr>
                         </thead>
@@ -660,7 +649,6 @@ export default function Admin() {
                           {posts?.map((post) => (
                             <tr key={post.id} className="hover:bg-muted/50">
                               <td className="px-4 py-3 font-medium">{post.title}</td>
-                              <td className="px-4 py-3">{post.published ? "Yes" : "No"}</td>
                               <td className="px-4 py-3 text-right flex justify-end gap-2">
                                 <Button
                                   variant="ghost"
@@ -686,8 +674,69 @@ export default function Admin() {
                           ))}
                           {posts?.length === 0 && (
                             <tr>
-                              <td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">
+                              <td colSpan={2} className="px-4 py-8 text-center text-muted-foreground">
                                 No posts found.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="leads" className="space-y-8">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Inquiries & Leads</CardTitle>
+                  <CardDescription>View all contact form and property inquiry submissions.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {leadsLoading ? (
+                    <div className="flex justify-center p-8">
+                      <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-muted-foreground uppercase border-b">
+                          <tr>
+                            <th className="px-4 py-3">Name</th>
+                            <th className="px-4 py-3">Contact</th>
+                            <th className="px-4 py-3">Message</th>
+                            <th className="px-4 py-3">Listing</th>
+                            <th className="px-4 py-3">Date</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {leads?.map((lead) => (
+                            <tr key={lead.id} className="hover:bg-muted/50">
+                              <td className="px-4 py-3 font-medium">{lead.name}</td>
+                              <td className="px-4 py-3">
+                                <div>{lead.email}</div>
+                                <div className="text-xs text-muted-foreground">{lead.phone}</div>
+                              </td>
+                              <td className="px-4 py-3 max-w-xs">
+                                <p className="truncate" title={lead.message}>{lead.message}</p>
+                              </td>
+                              <td className="px-4 py-3">
+                                {lead.listingId ? (
+                                  <Link href={`/listings/${lead.listingId}`} className="text-primary hover:underline">
+                                    ID: {lead.listingId}
+                                  </Link>
+                                ) : "General"}
+                              </td>
+                              <td className="px-4 py-3 whitespace-nowrap">
+                                {format(new Date(lead.createdAt), "MMM d, HH:mm")}
+                              </td>
+                            </tr>
+                          ))}
+                          {leads?.length === 0 && (
+                            <tr>
+                              <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                                No leads found.
                               </td>
                             </tr>
                           )}
@@ -705,12 +754,12 @@ export default function Admin() {
                   <div className="md:col-span-1">
                     <Card>
                       <CardHeader>
-                        <CardTitle>Create Admin</CardTitle>
-                        <CardDescription>Add a new owner or editor.</CardDescription>
+                        <CardTitle>Add User</CardTitle>
+                        <CardDescription>Create a new editor or owner.</CardDescription>
                       </CardHeader>
                       <CardContent>
                         <Form {...userForm}>
-                          <form onSubmit={userForm.handleSubmit((data: any) => createUserMutation.mutate(data))} className="space-y-4">
+                          <form onSubmit={userForm.handleSubmit((data) => createUserMutation.mutate(data))} className="space-y-4">
                             <FormField
                               control={userForm.control}
                               name="username"
@@ -718,7 +767,7 @@ export default function Admin() {
                                 <FormItem>
                                   <FormLabel>Username</FormLabel>
                                   <FormControl>
-                                    <Input {...field} />
+                                    <Input placeholder="username" {...field} />
                                   </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -731,7 +780,7 @@ export default function Admin() {
                                 <FormItem>
                                   <FormLabel>Password</FormLabel>
                                   <FormControl>
-                                    <Input type="password" {...field} />
+                                    <Input type="password" placeholder="password" {...field} />
                                   </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -750,8 +799,8 @@ export default function Admin() {
                                       </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                      <SelectItem value="owner">Owner</SelectItem>
                                       <SelectItem value="editor">Editor</SelectItem>
+                                      <SelectItem value="owner">Owner</SelectItem>
                                     </SelectContent>
                                   </Select>
                                   <FormMessage />
@@ -759,7 +808,8 @@ export default function Admin() {
                               )}
                             />
                             <Button type="submit" className="w-full" disabled={createUserMutation.isPending}>
-                              {createUserMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create User"}
+                              {createUserMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                              Create User
                             </Button>
                           </form>
                         </Form>
@@ -769,48 +819,42 @@ export default function Admin() {
                   <div className="md:col-span-2">
                     <Card>
                       <CardHeader>
-                        <CardTitle>Manage Admins</CardTitle>
+                        <CardTitle>User List</CardTitle>
                       </CardHeader>
                       <CardContent>
-                        {usersLoading ? (
-                          <div className="flex justify-center p-8">
-                            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-                          </div>
-                        ) : (
-                          <div className="overflow-x-auto">
-                            <table className="w-full text-sm text-left">
-                              <thead className="text-xs text-muted-foreground uppercase border-b">
-                                <tr>
-                                  <th className="px-4 py-3">Username</th>
-                                  <th className="px-4 py-3">Role</th>
-                                  <th className="px-4 py-3 text-right">Actions</th>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-sm text-left">
+                            <thead className="text-xs text-muted-foreground uppercase border-b">
+                              <tr>
+                                <th className="px-4 py-3">Username</th>
+                                <th className="px-4 py-3">Role</th>
+                                <th className="px-4 py-3 text-right">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y">
+                              {usersData?.map((u) => (
+                                <tr key={u.id} className="hover:bg-muted/50">
+                                  <td className="px-4 py-3 font-medium">{u.username}</td>
+                                  <td className="px-4 py-3 uppercase text-xs">{u.role}</td>
+                                  <td className="px-4 py-3 text-right">
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      disabled={u.id === currentUser?.id || deleteUserMutation.isPending}
+                                      onClick={() => {
+                                        if (confirm("Are you sure you want to delete this user?")) {
+                                          deleteUserMutation.mutate(u.id);
+                                        }
+                                      }}
+                                    >
+                                      <Trash2 className="w-4 h-4 text-destructive" />
+                                    </Button>
+                                  </td>
                                 </tr>
-                              </thead>
-                              <tbody className="divide-y">
-                                {usersData?.map((user) => (
-                                  <tr key={user.id} className="hover:bg-muted/50">
-                                    <td className="px-4 py-3 font-medium">{user.username}</td>
-                                    <td className="px-4 py-3 capitalize">{user.role}</td>
-                                    <td className="px-4 py-3 text-right">
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => {
-                                          if (confirm(`Delete user ${user.username}?`)) {
-                                            deleteUserMutation.mutate(user.id);
-                                          }
-                                        }}
-                                        disabled={deleteUserMutation.isPending || String(user.id) === String(currentUser?.id)}
-                                      >
-                                        <Trash2 className="w-4 h-4 text-destructive" />
-                                      </Button>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        )}
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       </CardContent>
                     </Card>
                   </div>

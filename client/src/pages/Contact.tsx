@@ -23,9 +23,14 @@ export default function Contact() {
   });
 
   const onSubmit = (data: InsertContact) => {
-    sendMessage(data, {
-      onSuccess: () => form.reset(),
-    });
+    apiRequest("POST", "/api/public/leads", data)
+      .then(() => {
+        toast({ title: "Success", description: "Your message has been sent." });
+        form.reset();
+      })
+      .catch((err) => {
+        toast({ title: "Error", description: err.message, variant: "destructive" });
+      });
   };
 
   return (

@@ -1,12 +1,13 @@
 import {
-  users, listings, contacts, posts,
+  users, listings, contacts, posts, leads,
   type User, type InsertUser,
   type Listing, type InsertListing,
   type Contact, type InsertContact,
-  type Post, type InsertPost
+  type Post, type InsertPost,
+  type Lead, type InsertLead
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
@@ -81,6 +82,10 @@ export interface IStorage {
   // User Management
   getUsers(): Promise<User[]>;
   deleteUser(id: number): Promise<void>;
+
+  // Leads
+  createLead(lead: InsertLead): Promise<Lead>;
+  getLeads(): Promise<Lead[]>;
 
   sessionStore: session.Store;
 }
@@ -209,6 +214,16 @@ export class DatabaseStorage implements IStorage {
   async deletePost(id: number): Promise<void> {
     await db.delete(posts).where(eq(posts.id, id));
     await this.syncBackups();
+  }
+
+  // Leads
+  async createLead(insertLead: InsertLead): Promise<Lead> {
+    const [lead] = await db.insert(leads).values(insertLead).returning();
+    return lead;
+  }
+
+  async getLeads(): Promise<Lead[]> {
+    return await db.select().from(leads).orderBy(desc(leads.createdAt));
   }
 }
 

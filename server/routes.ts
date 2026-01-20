@@ -269,13 +269,51 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
+  // Leads Routes
+  app.post("/api/public/leads", async (req, res) => {
+    try {
+      const ip = req.ip || "unknown";
+      const now = Date.now();
+      const userSubmissions = leadSubmissions.get(ip) || 0;
+      
+      // Basic rate limiting check
+      if (userSubmissions >= MAX_SUBMISSIONS) {
+        return res.status(429).json({ message: "Too many submissions. Please try again later." });
+      }
+
+      const input = insertLeadSchema.parse(req.body);
+      const lead = await storage.createLead(input);
+      
+      // Update rate limit
+      leadSubmissions.set(ip, userSubmissions + 1);
+      setTimeout(() => {
+        const current = leadSubmissions.get(ip) || 0;
+        if (current > 0) leadSubmissions.set(ip, current - 1);
+      }, RATE_LIMIT_WINDOW);
+
+      res.status(201).json(lead);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        res.status(400).json({ message: err.errors[0].message });
+      } else {
+        res.status(500).json({ message: "Internal server error" });
+      }
+    }
+  });
+
+  app.get("/api/admin/leads", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const leads = await storage.getLeads();
+    res.json(leads);
+  });
+
   // Admin User Management Routes (OWNER only)
   app.get("/api/admin/users", async (req, res) => {
     if (!req.isAuthenticated() || (req.user as any).role !== "owner") {
       return res.status(403).json({ message: "Only owners can manage users" });
     }
-    const users = await storage.getUsers();
-    res.json(users.map(({ password, ...u }) => u));
+    const usersData = await storage.getUsers();
+    res.json(usersData.map(({ password, ...u }) => u));
   });
 
   app.post("/api/admin/users", async (req, res) => {

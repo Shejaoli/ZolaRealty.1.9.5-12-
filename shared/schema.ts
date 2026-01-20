@@ -35,7 +35,17 @@ export const contacts = pgTable("contacts", {
   message: text("message").notNull(),
   propertyId: integer("property_id"),
   status: text("status").default("new"),
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const leads = pgTable("leads", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  message: text("message").notNull(),
+  listingId: integer("listing_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const posts = pgTable("posts", {
@@ -54,6 +64,7 @@ export const insertUserSchema = createInsertSchema(users).omit({ id: true, creat
 export const insertListingSchema = createInsertSchema(listings).omit({ id: true, createdAt: true });
 export const insertContactSchema = createInsertSchema(contacts).omit({ id: true, createdAt: true, status: true });
 export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true });
+export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true });
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -63,5 +74,7 @@ export type Contact = typeof contacts.$inferSelect;
 export type InsertContact = z.infer<typeof insertContactSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertPost = z.infer<typeof insertPostSchema>;
+export type Lead = typeof leads.$inferSelect;
+export type InsertLead = z.infer<typeof insertLeadSchema>;
 
 export * from "./models/auth";

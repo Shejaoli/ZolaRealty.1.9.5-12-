@@ -69,9 +69,15 @@ export default function ListingDetail() {
   const features = (listing.features as string[]) || [];
 
   const onSubmit = (data: FormValues) => {
-    sendMessage({ ...data, propertyId: id }, {
-      onSuccess: () => form.reset(),
-    });
+    const payload = { ...data, listingId: id };
+    apiRequest("POST", "/api/public/leads", payload)
+      .then(() => {
+        toast({ title: "Success", description: "Your inquiry has been sent." });
+        form.reset();
+      })
+      .catch((err) => {
+        toast({ title: "Error", description: err.message, variant: "destructive" });
+      });
   };
 
   return (
