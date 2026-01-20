@@ -10,9 +10,9 @@ interface PropertyCardProps {
 }
 
 export function PropertyCard({ listing }: PropertyCardProps) {
-  const images = listing.images as string[];
-  const rawImage = images && images.length > 0 ? images[0] : "/images/properties/property-fallback.jpg";
-  const mainImage = rawImage.startsWith('http') || rawImage.startsWith('/') ? rawImage : `/uploads/large/${rawImage}`;
+  // Use 'image' property from schema instead of 'images'
+  const rawImage = listing.image || "/images/properties/property-fallback.jpg";
+  const mainImage = rawImage.startsWith('http') || rawImage.startsWith('/') ? rawImage : `/uploads/original/${rawImage}`;
 
   return (
     <Card className="overflow-hidden group flex flex-col h-full border-border/50 hover:border-primary/20 hover:-translate-y-1">
