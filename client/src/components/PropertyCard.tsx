@@ -1,7 +1,7 @@
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, ArrowRight, Building2, Ruler } from "lucide-react";
+import { MapPin, ArrowRight, Building2, Ruler, Home } from "lucide-react";
 import type { Listing } from "@shared/schema";
 import { Link } from "wouter";
 
