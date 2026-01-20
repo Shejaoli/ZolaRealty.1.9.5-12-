@@ -51,12 +51,8 @@ export class DatabaseStorage implements IStorage {
     this.sessionStore = new PostgresSessionStore({
       pool,
       tableName: 'session',
-      createTableIfMissing: true,
+      createTableIfMissing: false, // Table already created via SQL
       errorLog: (err) => {
-        // Ignore "relation already exists" errors for both the table and its indexes
-        if (err && (err.code === '42P07' || err.message?.includes('already exists'))) {
-          return;
-        }
         console.error("Session store error:", err);
       }
     });
