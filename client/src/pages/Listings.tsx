@@ -51,7 +51,8 @@ export default function Listings() {
 
   const listings = data?.data;
   const filteredListings = listings?.filter(l => {
-    const matchesType = typeFilter === "all" || l.type.toLowerCase().includes(typeFilter.toLowerCase());
+    // Check for 'category' instead of 'type' based on schema.ts
+    const matchesType = typeFilter === "all" || (l.category && l.category.toLowerCase().includes(typeFilter.toLowerCase()));
     return matchesType;
   });
 
