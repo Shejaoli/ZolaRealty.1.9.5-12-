@@ -1,79 +1,62 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, real, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-  email: text("email"),
-  role: text("role").$type<"owner" | "editor">().notNull().default("editor"),
+  password: text("password_hash").notNull(),
+  role: text("role").$type<"owner" | "editor">().notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const listings = pgTable("listings", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
-  description: text("description").notNull(),
-  type: text("type").notNull(), // 'industrial', 'commercial', 'land', etc.
-  location: text("location").notNull(),
-  price: text("price").notNull(),
-  size: text("size").notNull(),
-  images: jsonb("images").$type<string[]>().notNull(),
-  features: jsonb("features").$type<string[]>(),
-  isFeatured: boolean("is_featured").default(false),
-  status: text("status").default("available"), // 'available', 'rented', 'sold'
-  adminNotes: text("admin_notes"),
+  description: text("description"),
+  price: real("price"),
+  image: text("image"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const contacts = pgTable("contacts", {
+export const blogs = pgTable("blogs", {
   id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull(),
-  phone: text("phone").notNull(),
-  message: text("message").notNull(),
-  propertyId: integer("property_id"),
-  status: text("status").default("new"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  content: text("content"),
+  image: text("image"),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const leads = pgTable("leads", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull(),
-  phone: text("phone").notNull(),
-  message: text("message").notNull(),
+  phone: text("phone"),
+  message: text("message"),
   listingId: integer("listing_id"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-export const posts = pgTable("posts", {
-  id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  slug: text("slug").notNull().unique(),
-  content: text("content").notNull(),
-  image: text("image"),
-  summary: text("summary"),
-  authorId: integer("author_id"),
-  published: boolean("published").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Backward compatibility exports for old routes
+export const contacts = leads;
+export const posts = blogs;
+
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
 export const insertListingSchema = createInsertSchema(listings).omit({ id: true, createdAt: true });
-export const insertContactSchema = createInsertSchema(contacts).omit({ id: true, createdAt: true, status: true });
-export const insertPostSchema = createInsertSchema(posts).omit({ id: true, createdAt: true });
+export const insertBlogSchema = createInsertSchema(blogs).omit({ id: true, createdAt: true });
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true });
+
+// Backward compatibility schema names
+export const insertContactSchema = insertLeadSchema;
+export const insertPostSchema = insertBlogSchema;
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Listing = typeof listings.$inferSelect;
 export type InsertListing = z.infer<typeof insertListingSchema>;
-export type Contact = typeof contacts.$inferSelect;
-export type InsertContact = z.infer<typeof insertContactSchema>;
-export type Post = typeof posts.$inferSelect;
-export type InsertPost = z.infer<typeof insertPostSchema>;
+export type Blog = typeof blogs.$inferSelect;
+export type InsertBlog = z.infer<typeof insertBlogSchema>;
 export type Lead = typeof leads.$inferSelect;
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 

@@ -1,9 +1,8 @@
 import {
-  users, listings, contacts, posts, leads,
+  users, listings, blogs, leads,
   type User, type InsertUser,
   type Listing, type InsertListing,
-  type Contact, type InsertContact,
-  type Post, type InsertPost,
+  type Blog, type InsertBlog,
   type Lead, type InsertLead
 } from "@shared/schema";
 import { db } from "./db";
@@ -11,49 +10,9 @@ import { eq, desc } from "drizzle-orm";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
-import fs from "fs/promises";
-import path from "path";
-
 import bcrypt from "bcryptjs";
 
 const PostgresSessionStore = connectPg(session);
-
-const BACKUP_DIR = "backups";
-
-async function ensureDir(dir: string) {
-  try {
-    await fs.access(dir);
-  } catch {
-    await fs.mkdir(dir, { recursive: true });
-  }
-}
-
-async function backupFile(filename: string, data: any) {
-  await ensureDir(BACKUP_DIR);
-  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const backupPath = path.join(BACKUP_DIR, `${filename}.${timestamp}.bak`);
-  const tempPath = `${filename}.tmp`;
-
-  try {
-    // Write to temp file first for atomicity
-    await fs.writeFile(tempPath, JSON.stringify(data, null, 2));
-    
-    // Create backup of current state if it exists
-    try {
-      await fs.copyFile(filename, backupPath);
-      console.log(`[Backup] Created backup: ${backupPath}`);
-    } catch (err) {
-      // Ignore error if original file doesn't exist yet
-    }
-
-    // Atomically move temp file to original
-    await fs.rename(tempPath, filename);
-    console.log(`[Storage] Atomic write successful for: ${filename}`);
-  } catch (err) {
-    console.error(`[Storage] Write failed for ${filename}, attempting recovery...`, err);
-    throw err;
-  }
-}
 
 export interface IStorage {
   // Users
@@ -68,20 +27,12 @@ export interface IStorage {
   updateListing(id: number, listing: Partial<InsertListing>): Promise<Listing>;
   deleteListing(id: number): Promise<void>;
 
-  // Contacts
-  createContact(contact: InsertContact): Promise<Contact>;
-  getContacts(): Promise<Contact[]>;
-
-  // Posts
-  getPosts(): Promise<Post[]>;
-  getPostBySlug(slug: string): Promise<Post | undefined>;
-  createPost(post: InsertPost): Promise<Post>;
-  updatePost(id: number, post: Partial<InsertPost>): Promise<Post>;
-  deletePost(id: number): Promise<void>;
-
-  // User Management
-  getUsers(): Promise<User[]>;
-  deleteUser(id: number): Promise<void>;
+  // Blogs
+  getBlogs(): Promise<Blog[]>;
+  getBlogBySlug(slug: string): Promise<Blog | undefined>;
+  createBlog(blog: InsertBlog): Promise<Blog>;
+  updateBlog(id: number, blog: Partial<InsertBlog>): Promise<Blog>;
+  deleteBlog(id: number): Promise<void>;
 
   // Leads
   createLead(lead: InsertLead): Promise<Lead>;
@@ -97,21 +48,13 @@ export class DatabaseStorage implements IStorage {
     this.sessionStore = new PostgresSessionStore({
       pool,
       tableName: 'session',
-      createTableIfMissing: false,
+      createTableIfMissing: true,
       errorLog: (err) => {
         if (err && err.code !== '42P07') {
           console.error("Session store error:", err);
         }
       }
     });
-  }
-
-  // Helper to sync database to JSON for backup purposes
-  private async syncBackups() {
-    const allListings = await this.getListings();
-    const allPosts = await this.getPosts();
-    await backupFile("listings.json", allListings);
-    await backupFile("blogs.json", allPosts);
   }
 
   // Users
@@ -134,14 +77,6 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async deleteUser(id: number): Promise<void> {
-    await db.delete(users).where(eq(users.id, id));
-  }
-
-  async getUsers(): Promise<User[]> {
-    return await db.select().from(users);
-  }
-
   // Listings
   async getListings(): Promise<Listing[]> {
     return await db.select().from(listings);
@@ -154,7 +89,6 @@ export class DatabaseStorage implements IStorage {
 
   async createListing(insertListing: InsertListing): Promise<Listing> {
     const [listing] = await db.insert(listings).values(insertListing as any).returning();
-    await this.syncBackups();
     return listing;
   }
 
@@ -165,55 +99,40 @@ export class DatabaseStorage implements IStorage {
       .where(eq(listings.id, id))
       .returning();
     if (!listing) throw new Error("Listing not found");
-    await this.syncBackups();
     return listing;
   }
 
   async deleteListing(id: number): Promise<void> {
     await db.delete(listings).where(eq(listings.id, id));
-    await this.syncBackups();
   }
 
-  // Contacts
-  async createContact(insertContact: InsertContact): Promise<Contact> {
-    const [contact] = await db.insert(contacts).values(insertContact).returning();
-    return contact;
+  // Blogs
+  async getBlogs(): Promise<Blog[]> {
+    return await db.select().from(blogs);
   }
 
-  async getContacts(): Promise<Contact[]> {
-    return await db.select().from(contacts);
+  async getBlogBySlug(slug: string): Promise<Blog | undefined> {
+    const [blog] = await db.select().from(blogs).where(eq(blogs.slug, slug));
+    return blog;
   }
 
-  // Posts
-  async getPosts(): Promise<Post[]> {
-    return await db.select().from(posts);
+  async createBlog(insertBlog: InsertBlog): Promise<Blog> {
+    const [blog] = await db.insert(blogs).values(insertBlog as any).returning();
+    return blog;
   }
 
-  async getPostBySlug(slug: string): Promise<Post | undefined> {
-    const [post] = await db.select().from(posts).where(eq(posts.slug, slug));
-    return post;
-  }
-
-  async createPost(insertPost: InsertPost): Promise<Post> {
-    const [post] = await db.insert(posts).values(insertPost as any).returning();
-    await this.syncBackups();
-    return post;
-  }
-
-  async updatePost(id: number, updates: Partial<InsertPost>): Promise<Post> {
-    const [post] = await db
-      .update(posts)
+  async updateBlog(id: number, updates: Partial<InsertBlog>): Promise<Blog> {
+    const [blog] = await db
+      .update(blogs)
       .set(updates)
-      .where(eq(posts.id, id))
+      .where(eq(blogs.id, id))
       .returning();
-    if (!post) throw new Error("Post not found");
-    await this.syncBackups();
-    return post;
+    if (!blog) throw new Error("Blog not found");
+    return blog;
   }
 
-  async deletePost(id: number): Promise<void> {
-    await db.delete(posts).where(eq(posts.id, id));
-    await this.syncBackups();
+  async deleteBlog(id: number): Promise<void> {
+    await db.delete(blogs).where(eq(blogs.id, id));
   }
 
   // Leads
@@ -228,3 +147,4 @@ export class DatabaseStorage implements IStorage {
 }
 
 export const storage = new DatabaseStorage();
+
