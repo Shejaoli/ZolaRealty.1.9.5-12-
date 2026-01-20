@@ -284,45 +284,29 @@ export async function registerRoutes(
   });
 
   // Leads Routes
-  app.post("/api/public/leads", async (req, res) => {
+  app.get("/api/admin/leads", requireAdmin, async (_req, res) => {
     try {
-      const ip = req.ip || "unknown";
-      const now = Date.now();
-      const userSubmissions = leadSubmissions.get(ip) || 0;
-      
-      // Basic rate limiting check
-      if (userSubmissions >= MAX_SUBMISSIONS) {
-        return res.status(429).json({ message: "Too many submissions. Please try again later." });
-      }
-
-      const input = insertLeadSchema.parse(req.body);
-      const lead = await storage.createLead(input);
-      
-      // Update rate limit
-      leadSubmissions.set(ip, userSubmissions + 1);
-      setTimeout(() => {
-        const current = leadSubmissions.get(ip) || 0;
-        if (current > 0) leadSubmissions.set(ip, current - 1);
-      }, RATE_LIMIT_WINDOW);
-
-      res.status(201).json(lead);
+      const leadsData = await storage.getLeads();
+      res.json(leadsData);
     } catch (err) {
-      if (err instanceof z.ZodError) {
-        res.status(400).json({ message: err.errors[0].message });
-      } else {
-        res.status(500).json({ message: "Internal server error" });
-      }
+      res.status(500).json({ message: "Failed to fetch leads" });
     }
-  });
-
-  app.get("/api/admin/leads", requireAdmin, async (req, res) => {
-    const leads = await storage.getLeads();
-    res.json(leads);
   });
 
   app.put("/api/admin/leads/:id", requireAdmin, async (req, res) => {
     try {
       const id = Number(req.params.id);
+      if (!req.body.name || !req.body.email) {
+        return res.status(400).json({ message: "Name and email are required" });
+      }
+      
+      if (req.body.listingId) {
+        const listing = await storage.getListing(Number(req.body.listingId));
+        if (!listing) {
+          return res.status(400).json({ message: "Invalid listing ID" });
+        }
+      }
+
       const lead = await storage.updateLead(id, req.body);
       res.json(lead);
     } catch (err) {
