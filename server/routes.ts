@@ -21,14 +21,10 @@ const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour
 
 // Admin middleware
 function requireAdmin(req: Request, res: Response, next: NextFunction) {
-  if (!req.isAuthenticated() || !req.user) {
-    return res.status(401).json({ message: "Unauthorized" });
+  if (req.session && (req.session as any).user) {
+    return next();
   }
-  const user = req.user as any;
-  if (user.role !== "admin" && user.role !== "owner") {
-    return res.status(403).json({ message: "Forbidden - Admin access required" });
-  }
-  next();
+  return res.status(401).json({ error: "Unauthorized" });
 }
 
 const upload = multer({

@@ -16,8 +16,13 @@ export async function apiRequest(
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
+    credentials: "same-origin",
   });
+
+  if (res.status === 401 && url.startsWith("/api/admin")) {
+    window.location.href = "/admin/login";
+    return res;
+  }
 
   await throwIfResNotOk(res);
   return res;
@@ -29,12 +34,18 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
+    const url = queryKey.join("/") as string;
+    const res = await fetch(url, {
+      credentials: "same-origin",
     });
 
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
+    if (res.status === 401) {
+      if (url.startsWith("/api/admin")) {
+        window.location.href = "/admin/login";
+      }
+      if (unauthorizedBehavior === "returnNull") {
+        return null;
+      }
     }
 
     await throwIfResNotOk(res);

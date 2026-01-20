@@ -11,7 +11,11 @@ export function useListings(filters?: { type?: string; location?: string }) {
         ? buildUrl(api.listings.list.path) + `?${new URLSearchParams(filters as any).toString()}`
         : api.listings.list.path;
         
-      const res = await fetch(url, { credentials: "include" });
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (res.status === 401 && url.startsWith("/api/admin")) {
+        window.location.href = "/admin/login";
+        return null;
+      }
       if (!res.ok) throw new Error("Failed to fetch listings");
       return await res.json() as Listing[];
     },
@@ -23,7 +27,11 @@ export function useListing(id: number) {
     queryKey: [api.listings.get.path, id],
     queryFn: async () => {
       const url = buildUrl(api.listings.get.path, { id });
-      const res = await fetch(url, { credentials: "include" });
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (res.status === 401 && url.startsWith("/api/admin")) {
+        window.location.href = "/admin/login";
+        return null;
+      }
       if (res.status === 404) return null;
       if (!res.ok) throw new Error("Failed to fetch listing");
       return api.listings.get.responses[200].parse(await res.json());
@@ -41,8 +49,12 @@ export function useCreateListing() {
         method: api.listings.create.method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
-        credentials: "include",
+        credentials: "same-origin",
       });
+      if (res.status === 401) {
+        window.location.href = "/admin/login";
+        throw new Error("Unauthorized");
+      }
       if (!res.ok) {
         const error = await res.json();
         throw new Error(error.message || "Failed to create listing");
@@ -72,8 +84,12 @@ export function useDeleteListing() {
       const url = buildUrl(api.listings.delete.path, { id });
       const res = await fetch(url, { 
         method: api.listings.delete.method,
-        credentials: "include" 
+        credentials: "same-origin" 
       });
+      if (res.status === 401) {
+        window.location.href = "/admin/login";
+        throw new Error("Unauthorized");
+      }
       if (!res.ok) throw new Error("Failed to delete listing");
     },
     onSuccess: () => {
