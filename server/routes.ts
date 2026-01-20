@@ -296,18 +296,20 @@ export async function registerRoutes(
   app.put("/api/admin/leads/:id", requireAdmin, async (req, res) => {
     try {
       const id = Number(req.params.id);
-      if (!req.body.name || !req.body.email) {
+      const { name, email, listingId, phone, message } = req.body;
+
+      if (!name || !email) {
         return res.status(400).json({ message: "Name and email are required" });
       }
       
-      if (req.body.listingId) {
-        const listing = await storage.getListing(Number(req.body.listingId));
+      if (listingId) {
+        const listing = await storage.getListing(Number(listingId));
         if (!listing) {
           return res.status(400).json({ message: "Invalid listing ID" });
         }
       }
 
-      const lead = await storage.updateLead(id, req.body);
+      const lead = await storage.updateLead(id, { name, email, listingId: listingId ? Number(listingId) : null, phone, message });
       res.json(lead);
     } catch (err) {
       res.status(500).json({ message: "Failed to update lead" });
