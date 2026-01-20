@@ -181,10 +181,10 @@ async function seedDatabase() {
     if (!existingUser) {
       await storage.createUser({
         username: adminUsername,
-        password: "admin123zola",
+        password: "admin123",
         role: "owner",
       } as any);
-      console.log("Admin user created successfully");
+      console.log("Admin user created successfully with password admin123");
     }
   } catch (err) {
     console.error("Error creating admin user:", err);
