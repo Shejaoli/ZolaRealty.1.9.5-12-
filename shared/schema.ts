@@ -1,6 +1,14 @@
-import { pgTable, text, serial, real, timestamp, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, real, timestamp, integer, jsonb, varchar, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  role: text("role", { enum: ["owner", "editor"] }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
 
 export const listings = pgTable("listings", {
   id: serial("id").primaryKey(),
@@ -30,13 +38,20 @@ export const leads = pgTable("leads", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const session = pgTable("session", {
+  sid: varchar("sid").primaryKey(),
+  sess: jsonb("sess").notNull(),
+  expire: timestamp("expire", { precision: 6 }).notNull(),
+}, (table) => {
+  return {
+    expireIdx: index("IDX_session_expire").on(table.expire),
+  };
+});
+
 export const insertListingSchema = createInsertSchema(listings).omit({ id: true, createdAt: true });
 export const insertBlogSchema = createInsertSchema(blogs).omit({ id: true, createdAt: true });
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true });
-
-// Backward compatibility schema names
-export const insertContactSchema = insertLeadSchema;
-export const insertPostSchema = insertBlogSchema;
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
 
 export type Listing = typeof listings.$inferSelect;
 export type InsertListing = z.infer<typeof insertListingSchema>;
@@ -44,3 +59,5 @@ export type Blog = typeof blogs.$inferSelect;
 export type InsertBlog = z.infer<typeof insertBlogSchema>;
 export type Lead = typeof leads.$inferSelect;
 export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
