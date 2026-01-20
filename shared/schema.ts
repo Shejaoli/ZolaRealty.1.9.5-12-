@@ -53,6 +53,10 @@ export const insertBlogSchema = createInsertSchema(blogs).omit({ id: true, creat
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true });
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
 
+// Backward compatibility schema names
+export const insertContactSchema = insertLeadSchema;
+export const insertPostSchema = insertBlogSchema;
+
 export type Listing = typeof listings.$inferSelect;
 export type InsertListing = z.infer<typeof insertListingSchema>;
 export type Blog = typeof blogs.$inferSelect;
@@ -61,3 +65,5 @@ export type Lead = typeof leads.$inferSelect;
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertContact = InsertLead;
+export type InsertPost = InsertBlog;
