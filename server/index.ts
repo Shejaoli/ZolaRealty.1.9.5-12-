@@ -69,7 +69,7 @@ app.use((req, res, next) => {
     if (!existingUser) {
       await storage.createUser({
         username: adminUsername,
-        password: "admin123",
+        password: "admin123zola",
         role: "owner",
       } as any);
       console.log("Admin user created successfully");
