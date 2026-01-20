@@ -286,6 +286,25 @@ export async function registerRoutes(
     res.json(leads);
   });
 
+  app.put("/api/admin/leads/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const lead = await storage.updateLead(id, req.body);
+      res.json(lead);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to update lead" });
+    }
+  });
+
+  app.delete("/api/admin/leads/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteLead(Number(req.params.id));
+      res.status(204).send();
+    } catch (err) {
+      res.status(500).json({ message: "Failed to delete lead" });
+    }
+  });
+
   // Backward compatibility routes for old frontend
   app.get("/api/admin/contacts", requireAdmin, async (req, res) => {
     const leads = await storage.getLeads();
