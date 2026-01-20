@@ -7,7 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2, Upload } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2, Upload, X } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
@@ -165,6 +166,8 @@ export default function AdminDashboard() {
       title: "",
       description: "",
       price: 0,
+      category: "Residential",
+      size: "",
       image: "",
     },
   });
@@ -196,6 +199,8 @@ export default function AdminDashboard() {
       title: listing.title,
       description: listing.description || "",
       price: listing.price || 0,
+      category: listing.category || "Residential",
+      size: listing.size || "",
       image: listing.image || "",
     });
     setIsListingDialogOpen(true);
@@ -328,7 +333,7 @@ export default function AdminDashboard() {
                     Add Listing
                   </Button>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent className="sm:max-w-[500px]">
                   <DialogHeader>
                     <DialogTitle>{editingListing ? "Edit Listing" : "Add New Listing"}</DialogTitle>
                   </DialogHeader>
@@ -347,20 +352,57 @@ export default function AdminDashboard() {
                           </FormItem>
                         )}
                       />
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={listingForm.control}
+                          name="price"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Price</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="number" 
+                                  placeholder="Price" 
+                                  {...field} 
+                                  value={field.value ?? ""} 
+                                  onChange={e => field.onChange(e.target.value === "" ? 0 : parseFloat(e.target.value))} 
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={listingForm.control}
+                          name="category"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Category</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value ?? "Residential"}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select category" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="Industrial">Industrial</SelectItem>
+                                  <SelectItem value="Commercial">Commercial</SelectItem>
+                                  <SelectItem value="Residential">Residential</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
                       <FormField
                         control={listingForm.control}
-                        name="price"
+                        name="size"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Price</FormLabel>
+                            <FormLabel>Land Size</FormLabel>
                             <FormControl>
-                              <Input 
-                                type="number" 
-                                placeholder="Price" 
-                                {...field} 
-                                value={field.value ?? ""} 
-                                onChange={e => field.onChange(e.target.value === "" ? 0 : parseFloat(e.target.value))} 
-                              />
+                              <Input placeholder="e.g. 500 sqm or 2 hectares" {...field} value={field.value ?? ""} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -390,21 +432,35 @@ export default function AdminDashboard() {
                           <FormItem>
                             <FormLabel>Image</FormLabel>
                             <FormControl>
-                              <div className="flex flex-col gap-4">
-                                {field.value && (
-                                  <img 
-                                    src={field.value} 
-                                    alt="Preview" 
-                                    className="w-full h-32 object-cover rounded-md border" 
-                                  />
-                                )}
-                                <div className="flex gap-2">
-                                  <Input 
-                                    placeholder="Image URL" 
-                                    {...field} 
-                                    value={field.value ?? ""}
-                                    className="flex-1"
-                                  />
+                              <div className="space-y-4">
+                                <div 
+                                  className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                                    isUploading ? 'bg-gray-50 border-gray-300' : 'hover:bg-gray-50 border-gray-200'
+                                  }`}
+                                  onClick={() => listingFileRef.current?.click()}
+                                >
+                                  {isUploading ? (
+                                    <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                                  ) : field.value ? (
+                                    <div className="relative group inline-block">
+                                      <img 
+                                        src={field.value} 
+                                        alt="Preview" 
+                                        className="max-h-32 rounded-md mx-auto" 
+                                      />
+                                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-md transition-opacity">
+                                        <Upload className="h-6 w-6 text-white" />
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="space-y-2">
+                                      <Upload className="h-8 w-8 mx-auto text-gray-400" />
+                                      <div className="text-sm text-gray-600">
+                                        <span className="font-semibold text-primary">Click to upload</span> or drag and drop
+                                      </div>
+                                      <p className="text-xs text-gray-500">PNG, JPG or WEBP (max. 5MB)</p>
+                                    </div>
+                                  )}
                                   <input 
                                     type="file" 
                                     className="hidden" 
@@ -415,23 +471,28 @@ export default function AdminDashboard() {
                                       if (file) handleImageUpload(file, listingForm);
                                     }}
                                   />
-                                  <Button 
-                                    type="button" 
-                                    variant="outline" 
-                                    size="icon"
-                                    disabled={isUploading}
-                                    onClick={() => listingFileRef.current?.click()}
-                                  >
-                                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                                  </Button>
                                 </div>
+                                {field.value && (
+                                  <div className="flex items-center justify-between text-xs text-gray-500 bg-gray-50 p-2 rounded border">
+                                    <span className="truncate max-w-[200px]">{field.value}</span>
+                                    <Button 
+                                      type="button" 
+                                      variant="ghost" 
+                                      size="icon" 
+                                      className="h-6 w-6"
+                                      onClick={() => field.onChange("")}
+                                    >
+                                      <X className="h-3 w-3" />
+                                    </Button>
+                                  </div>
+                                )}
                               </div>
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-                      <Button type="submit" className="w-full" disabled={createListingMutation.isPending || updateListingMutation.isPending}>
+                      <Button type="submit" className="w-full" disabled={createListingMutation.isPending || updateListingMutation.isPending || isUploading}>
                         {createListingMutation.isPending || updateListingMutation.isPending ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
@@ -449,6 +510,7 @@ export default function AdminDashboard() {
                 <thead>
                   <tr className="border-b bg-gray-50">
                     <th className="p-3 text-sm font-semibold">Title</th>
+                    <th className="p-3 text-sm font-semibold">Category</th>
                     <th className="p-3 text-sm font-semibold">Price</th>
                     <th className="p-3 text-sm font-semibold text-right">Actions</th>
                   </tr>
@@ -456,13 +518,13 @@ export default function AdminDashboard() {
                 <tbody>
                   {listingsLoading ? (
                     <tr>
-                      <td colSpan={3} className="p-8 text-center">
+                      <td colSpan={4} className="p-8 text-center">
                         <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
                       </td>
                     </tr>
                   ) : listings?.length === 0 ? (
                     <tr>
-                      <td colSpan={3} className="p-8 text-center text-gray-500">
+                      <td colSpan={4} className="p-8 text-center text-gray-500">
                         No listings found. Start by adding one.
                       </td>
                     </tr>
@@ -470,6 +532,7 @@ export default function AdminDashboard() {
                     listings?.map((listing) => (
                       <tr key={listing.id} className="border-b hover:bg-gray-50/50">
                         <td className="p-3 text-sm font-medium">{listing.title}</td>
+                        <td className="p-3 text-sm text-gray-600">{listing.category}</td>
                         <td className="p-3 text-sm">${listing.price?.toLocaleString()}</td>
                         <td className="p-3 text-right">
                           <div className="flex items-center justify-end gap-2">
@@ -551,21 +614,35 @@ export default function AdminDashboard() {
                           <FormItem>
                             <FormLabel>Cover Image</FormLabel>
                             <FormControl>
-                              <div className="flex flex-col gap-4">
-                                {field.value && (
-                                  <img 
-                                    src={field.value} 
-                                    alt="Preview" 
-                                    className="w-full h-32 object-cover rounded-md border" 
-                                  />
-                                )}
-                                <div className="flex gap-2">
-                                  <Input 
-                                    placeholder="Image URL" 
-                                    {...field} 
-                                    value={field.value ?? ""}
-                                    className="flex-1"
-                                  />
+                              <div className="space-y-4">
+                                <div 
+                                  className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                                    isUploading ? 'bg-gray-50 border-gray-300' : 'hover:bg-gray-50 border-gray-200'
+                                  }`}
+                                  onClick={() => blogFileRef.current?.click()}
+                                >
+                                  {isUploading ? (
+                                    <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                                  ) : field.value ? (
+                                    <div className="relative group inline-block">
+                                      <img 
+                                        src={field.value} 
+                                        alt="Preview" 
+                                        className="max-h-32 rounded-md mx-auto" 
+                                      />
+                                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-md transition-opacity">
+                                        <Upload className="h-6 w-6 text-white" />
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="space-y-2">
+                                      <Upload className="h-8 w-8 mx-auto text-gray-400" />
+                                      <div className="text-sm text-gray-600">
+                                        <span className="font-semibold text-primary">Click to upload</span> or drag and drop
+                                      </div>
+                                      <p className="text-xs text-gray-500">PNG, JPG or WEBP (max. 5MB)</p>
+                                    </div>
+                                  )}
                                   <input 
                                     type="file" 
                                     className="hidden" 
@@ -576,16 +653,21 @@ export default function AdminDashboard() {
                                       if (file) handleImageUpload(file, blogForm);
                                     }}
                                   />
-                                  <Button 
-                                    type="button" 
-                                    variant="outline" 
-                                    size="icon"
-                                    disabled={isUploading}
-                                    onClick={() => blogFileRef.current?.click()}
-                                  >
-                                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                                  </Button>
                                 </div>
+                                {field.value && (
+                                  <div className="flex items-center justify-between text-xs text-gray-500 bg-gray-50 p-2 rounded border">
+                                    <span className="truncate max-w-[200px]">{field.value}</span>
+                                    <Button 
+                                      type="button" 
+                                      variant="ghost" 
+                                      size="icon" 
+                                      className="h-6 w-6"
+                                      onClick={() => field.onChange("")}
+                                    >
+                                      <X className="h-3 w-3" />
+                                    </Button>
+                                  </div>
+                                )}
                               </div>
                             </FormControl>
                             <FormMessage />
@@ -605,7 +687,7 @@ export default function AdminDashboard() {
                           </FormItem>
                         )}
                       />
-                      <Button type="submit" className="w-full" disabled={createBlogMutation.isPending || updateBlogMutation.isPending}>
+                      <Button type="submit" className="w-full" disabled={createBlogMutation.isPending || updateBlogMutation.isPending || isUploading}>
                         {createBlogMutation.isPending || updateBlogMutation.isPending ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (

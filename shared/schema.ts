@@ -15,6 +15,8 @@ export const listings = pgTable("listings", {
   title: text("title").notNull(),
   description: text("description"),
   price: real("price"),
+  category: text("category", { enum: ["Industrial", "Commercial", "Residential"] }),
+  size: text("size"),
   image: text("image"),
   createdAt: timestamp("created_at").defaultNow(),
 });
