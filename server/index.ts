@@ -176,10 +176,10 @@ async function seedDatabase() {
   // Add the admin user if it doesn't exist
   try {
     const { storage } = await import("./storage");
+    const { hashPassword } = await import("./auth");
     const adminUsername = "admin";
     const existingUser = await storage.getUserByUsername(adminUsername);
     if (!existingUser) {
-      const { hashPassword } = await import("./auth");
       const hashedPassword = await hashPassword("admin123zola");
       await storage.createUser({
         username: adminUsername,
