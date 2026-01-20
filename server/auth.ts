@@ -24,9 +24,9 @@ export function setupAuth(app: Express) {
     proxy: true,
     cookie: {
       httpOnly: true,
-      secure: true,
+      secure: app.get("env") === "production",
       maxAge: 6 * 60 * 60 * 1000, // 6 hours
-      sameSite: "none",
+      sameSite: app.get("env") === "production" ? "none" : "lax",
     },
   };
 
