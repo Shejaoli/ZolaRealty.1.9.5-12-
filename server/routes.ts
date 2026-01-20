@@ -119,6 +119,17 @@ export async function registerRoutes(
     res.json(post);
   });
 
+  app.get("/api/public/listings/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const listing = await storage.getListing(id);
+      if (!listing) return res.status(404).json({ message: "Listing not found" });
+      res.json(listing);
+    } catch (err: any) {
+      res.status(400).json({ message: "Invalid listing ID" });
+    }
+  });
+
   // Public Contact Route
   app.post("/api/public/contacts", async (req, res) => {
     try {

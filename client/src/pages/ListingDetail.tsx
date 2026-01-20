@@ -112,8 +112,49 @@ export default function ListingDetail() {
                   <h1 className="text-3xl md:text-4xl font-bold font-display mb-2">{listing.title}</h1>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-bold text-primary">${listing.price}</div>
+                  <div className="text-3xl font-bold text-primary">
+                    {listing.price ? `RWF ${listing.price.toLocaleString()}` : 'Price on request'}
+                  </div>
                   <div className="text-muted-foreground">Price</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-8 border-y my-8">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/5 rounded-lg">
+                    <Building2 className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Type</p>
+                    <p className="font-semibold">{listing.category}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/5 rounded-lg">
+                    <Ruler className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Land Size</p>
+                    <p className="font-semibold">{listing.size}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/5 rounded-lg">
+                    <Home className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Rooms</p>
+                    <p className="font-semibold">{listing.bedrooms || 0} Bed / {listing.bathrooms || 0} Bath</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/5 rounded-lg">
+                    <CheckCircle2 className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Status</p>
+                    <p className="font-semibold capitalize">{listing.offerType === 'rent' ? 'For Rent' : 'For Sale'}</p>
+                  </div>
                 </div>
               </div>
 
