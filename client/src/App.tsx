@@ -35,7 +35,7 @@ function ProtectedRoute({ component: Component, path }: { component: React.Compo
           return <Redirect to="/login" />;
         }
 
-        if (user.role !== "admin" && user.role !== "owner") {
+        if ((user as any).role !== "admin" && (user as any).role !== "owner") {
           return <Redirect to="/" />;
         }
 
