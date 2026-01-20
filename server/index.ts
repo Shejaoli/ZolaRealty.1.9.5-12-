@@ -64,7 +64,6 @@ app.use((req, res, next) => {
 
   // Add the admin user if it doesn't exist
   try {
-    const { hashPassword } = await import("./auth");
     const { storage } = await import("./storage");
     const adminUsername = "admin";
     const existingUser = await storage.getUserByUsername(adminUsername);
@@ -99,15 +98,32 @@ app.use((req, res, next) => {
   }
 
   // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
+  // Other ports are firewalled. Default to 3000 if not specified.
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || "5000", 10);
+  const port = parseInt(process.env.PORT || "3000", 10);
+  
+  // Basic global error handler
+  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    const status = err.status || err.statusCode || 500;
+    const message = err.message || "Internal Server Error";
+    console.error(`[error] ${status} - ${message}`);
+    res.status(status).json({ message });
+  });
+
+  // Prevent crash on unhandled promise rejections
+  process.on("unhandledRejection", (reason, promise) => {
+    console.error("Unhandled Rejection at:", promise, "reason:", reason);
+  });
+
+  process.on("uncaughtException", (err) => {
+    console.error("Uncaught Exception thrown:", err);
+  });
+
   httpServer.listen(
     {
       port,
       host: "0.0.0.0",
-      reusePort: true,
     },
     () => {
       log(`serving on port ${port}`);
