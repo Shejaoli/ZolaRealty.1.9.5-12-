@@ -126,12 +126,12 @@ export async function registerRoutes(
 
   // Public READ-ONLY API for blogs
   app.get("/api/public/blogs", async (_req, res) => {
-    const posts = await storage.getPosts();
+    const posts = await storage.getBlogs();
     res.json(posts);
   });
 
   app.get("/api/public/blogs/:slug", async (req, res) => {
-    const post = await storage.getPostBySlug(req.params.slug);
+    const post = await storage.getBlogBySlug(req.params.slug);
     if (!post) return res.status(404).json({ message: "Post not found" });
     res.json(post);
   });
@@ -165,55 +165,39 @@ export async function registerRoutes(
   });
 
   // Listings Routes
-  app.get(api.listings.list.path, requireAdmin, async (req, res) => {
+  app.get("/api/admin/listings", requireAdmin, async (_req, res) => {
     const listings = await storage.getListings();
     res.json(listings);
   });
 
-  app.get(api.listings.get.path, requireAdmin, async (req, res) => {
-    const listing = await storage.getListing(Number(req.params.id));
-    if (!listing) return res.status(404).json({ message: "Listing not found" });
-    res.json(listing);
-  });
-
-  app.post(api.listings.create.path, requireAdmin, async (req, res) => {
+  app.post("/api/admin/listings", requireAdmin, async (req, res) => {
     try {
-      const input = api.listings.create.input.parse(req.body);
-      const listing = await storage.createListing(input);
+      const listing = await storage.createListing(req.body);
       res.status(201).json(listing);
     } catch (err) {
-      if (err instanceof z.ZodError) {
-        res.status(400).json({ message: err.errors[0].message });
-      } else {
-        res.status(500).json({ message: "Internal server error" });
-      }
+      res.status(500).json({ message: "Failed to create listing" });
     }
   });
 
-  app.put(api.listings.update.path, requireAdmin, async (req, res) => {
+  app.put("/api/admin/listings/:id", requireAdmin, async (req, res) => {
     try {
-      const input = api.listings.update.input.parse(req.body);
-      const listing = await storage.updateListing(Number(req.params.id), input);
+      const listing = await storage.updateListing(Number(req.params.id), req.body);
       res.json(listing);
     } catch (err) {
-      if (err instanceof z.ZodError) {
-        res.status(400).json({ message: err.errors[0].message });
-      } else {
-        res.status(500).json({ message: "Internal server error" });
-      }
+      res.status(500).json({ message: "Failed to update listing" });
     }
   });
 
-  app.delete(api.listings.delete.path, requireAdmin, async (req, res) => {
+  app.delete("/api/admin/listings/:id", requireAdmin, async (req, res) => {
     await storage.deleteListing(Number(req.params.id));
     res.status(204).send();
   });
 
   // Contacts Routes
-  app.post(api.contacts.create.path, async (req, res) => {
+  app.post("/api/public/contacts", async (req, res) => {
     try {
-      const input = api.contacts.create.input.parse(req.body);
-      const contact = await storage.createContact(input);
+      const input = insertLeadSchema.parse(req.body);
+      const contact = await storage.createLead(input);
       res.status(201).json(contact);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -224,53 +208,44 @@ export async function registerRoutes(
     }
   });
 
-  app.get(api.contacts.list.path, requireAdmin, async (req, res) => {
-    const contacts = await storage.getContacts();
-    res.json(contacts);
+  // Clean up old route handlers
+  /* 
+  Removed redundant old route handlers to prevent conflicts with new /api/admin paths
+  */
+
+  // Blogs Routes
+  app.get("/api/admin/blogs", requireAdmin, async (_req, res) => {
+    const blogsData = await storage.getBlogs();
+    res.json(blogsData);
   });
 
-  // Posts Routes
-  app.get(api.posts.list.path, async (req, res) => {
-    const posts = await storage.getPosts();
-    res.json(posts);
-  });
-
-  app.get(api.posts.get.path, async (req, res) => {
-    const post = await storage.getPostBySlug(req.params.slug);
-    if (!post) return res.status(404).json({ message: "Post not found" });
-    res.json(post);
-  });
-
-  app.post(api.posts.create.path, requireAdmin, async (req, res) => {
+  app.post("/api/admin/blogs", requireAdmin, async (req, res) => {
     try {
-      const input = api.posts.create.input.parse(req.body);
-      const post = await storage.createPost(input);
-      res.status(201).json(post);
+      const existing = await storage.getBlogBySlug(req.body.slug);
+      if (existing) return res.status(400).json({ message: "Slug already exists" });
+      const blog = await storage.createBlog(req.body);
+      res.status(201).json(blog);
     } catch (err) {
-      if (err instanceof z.ZodError) {
-        res.status(400).json({ message: err.errors[0].message });
-      } else {
-        res.status(500).json({ message: "Internal server error" });
-      }
+      res.status(500).json({ message: "Failed to create blog" });
     }
   });
 
-  app.put(api.posts.update.path, requireAdmin, async (req, res) => {
+  app.put("/api/admin/blogs/:id", requireAdmin, async (req, res) => {
     try {
-      const input = api.posts.update.input.parse(req.body);
-      const post = await storage.updatePost(Number(req.params.id), input);
-      res.json(post);
-    } catch (err) {
-      if (err instanceof z.ZodError) {
-        res.status(400).json({ message: err.errors[0].message });
-      } else {
-        res.status(500).json({ message: "Internal server error" });
+      const id = Number(req.params.id);
+      const existing = await storage.getBlogBySlug(req.body.slug);
+      if (existing && existing.id !== id) {
+        return res.status(400).json({ message: "Slug already exists" });
       }
+      const blog = await storage.updateBlog(id, req.body);
+      res.json(blog);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to update blog" });
     }
   });
 
-  app.delete(api.posts.delete.path, requireAdmin, async (req, res) => {
-    await storage.deletePost(Number(req.params.id));
+  app.delete("/api/admin/blogs/:id", requireAdmin, async (req, res) => {
+    await storage.deleteBlog(Number(req.params.id));
     res.status(204).send();
   });
 
@@ -309,6 +284,17 @@ export async function registerRoutes(
   app.get("/api/admin/leads", requireAdmin, async (req, res) => {
     const leads = await storage.getLeads();
     res.json(leads);
+  });
+
+  // Backward compatibility routes for old frontend
+  app.get("/api/admin/contacts", requireAdmin, async (req, res) => {
+    const leads = await storage.getLeads();
+    res.json(leads);
+  });
+
+  app.get("/api/admin/posts", requireAdmin, async (req, res) => {
+    const blogsData = await storage.getBlogs();
+    res.json(blogsData);
   });
 
   // Admin User Management Routes (OWNER only)
