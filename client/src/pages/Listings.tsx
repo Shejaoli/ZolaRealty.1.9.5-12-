@@ -59,13 +59,12 @@ export default function Listings() {
     <Layout>
       <div className="bg-primary text-white py-16">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold font-display mb-4">Property Listings</h1>
+          <h1 className="text-4xl font-bold font-display mb-4 text-[#f97015]">Property Listings</h1>
           <p className="text-primary-foreground/80 max-w-2xl mx-auto">
             Explore our curated selection of high-growth industrial, commercial, and residential properties in Rwanda.
           </p>
         </div>
       </div>
-
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-12">
           <div className="lg:col-span-3 space-y-4">
