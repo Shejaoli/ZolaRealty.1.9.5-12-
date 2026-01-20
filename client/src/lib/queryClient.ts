@@ -16,7 +16,7 @@ export async function apiRequest(
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
-    credentials: "same-origin",
+    credentials: "include",
   });
 
   if (res.status === 401 && url.startsWith("/api/admin")) {
@@ -36,7 +36,7 @@ export const getQueryFn: <T>(options: {
   async ({ queryKey }) => {
     const url = queryKey.join("/") as string;
     const res = await fetch(url, {
-      credentials: "same-origin",
+      credentials: "include",
     });
 
     if (res.status === 401) {
