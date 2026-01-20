@@ -58,8 +58,120 @@ app.use((req, res, next) => {
   next();
 });
 
+async function seedDatabase() {
+  const { storage } = await import("./storage");
+  
+  // Seed Listings
+  const listingsCount = (await storage.getListings()).length;
+  if (listingsCount === 0) {
+    const sampleListings = [
+      {
+        title: "Modern Apartment in Kigali",
+        description: "A beautiful 3-bedroom apartment with modern amenities in the heart of Kigali.",
+        price: 1500,
+        image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80",
+      },
+      {
+        title: "Commercial Office Space",
+        description: "Prime office space in the central business district, perfect for startups or established firms.",
+        price: 3000,
+        image: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80",
+      },
+      {
+        title: "Luxury Villa in Gisenyi",
+        description: "Stunning lakeside villa with private beach access and breathtaking views of Lake Kivu.",
+        price: 5000,
+        image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80",
+      },
+      {
+        title: "Industrial Warehouse",
+        description: "Spacious warehouse facility with easy truck access and high security.",
+        price: 4500,
+        image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&q=80",
+      },
+      {
+        title: "Retail Space at Kigali Heights",
+        description: "High-traffic retail unit in a prestigious location, ideal for luxury brands.",
+        price: 2500,
+        image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80",
+      },
+    ];
+
+    for (const listing of sampleListings) {
+      await storage.createListing(listing as any);
+    }
+    console.log("Sample listings seeded successfully");
+  }
+
+  // Seed Blogs
+  const blogsCount = (await storage.getBlogs()).length;
+  if (blogsCount === 0) {
+    const sampleBlogs = [
+      {
+        title: "Investing in Rwanda's Real Estate Market",
+        slug: "investing-rwanda-real-estate",
+        content: "Detailed guide on why Rwanda is becoming a top destination for property investors.",
+        image: "https://images.unsplash.com/photo-1460472178825-e5240623abe5?w=800&q=80",
+      },
+      {
+        title: "Finding Your Dream Home in Kigali",
+        slug: "dream-home-kigali",
+        content: "Tips and tricks for navigating the residential market in the capital city.",
+        image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80",
+      },
+      {
+        title: "The Rise of Commercial Spaces in Rwanda",
+        slug: "commercial-spaces-rwanda",
+        content: "How the growing economy is driving demand for office and industrial properties.",
+        image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80",
+      },
+    ];
+
+    for (const blog of sampleBlogs) {
+      await storage.createBlog(blog as any);
+    }
+    console.log("Sample blogs seeded successfully");
+  }
+
+  // Seed Leads
+  const leadsCount = (await storage.getLeads()).length;
+  if (leadsCount === 0) {
+    const listings = await storage.getListings();
+    if (listings.length > 0) {
+      const sampleLeads = [
+        {
+          name: "John Doe",
+          email: "john@example.com",
+          phone: "+250 788 123 456",
+          message: "I am interested in the Modern Apartment in Kigali.",
+          listingId: listings[0].id,
+        },
+        {
+          name: "Jane Smith",
+          email: "jane@example.com",
+          phone: "+250 788 654 321",
+          message: "Can I get more details about the Commercial Office Space?",
+          listingId: listings[1].id,
+        },
+      ];
+
+      for (const lead of sampleLeads) {
+        await storage.createLead(lead as any);
+      }
+      console.log("Sample leads seeded successfully");
+    }
+  }
+}
+
 (async () => {
   await registerRoutes(app);
+
+  // Database initialization
+  try {
+    await seedDatabase();
+  } catch (err) {
+    console.error("Error during database seeding:", err);
+  }
 
   // Add the admin user if it doesn't exist
   try {
