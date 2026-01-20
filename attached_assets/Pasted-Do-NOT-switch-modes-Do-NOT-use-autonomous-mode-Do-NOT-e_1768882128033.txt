@@ -1,0 +1,126 @@
+Do NOT switch modes.
+Do NOT use autonomous mode.
+Do NOT explain.
+Do NOT summarize.
+MAKE REAL CODE CHANGES.
+
+========================
+CURRENT STEP
+
+ADMIN CRITICAL FIX — SESSION LOST AFTER REDIRECT
+
+This step ONLY.
+Do NOT modify Admin UI.
+Do NOT modify public pages.
+Do NOT redesign routing.
+
+========================
+GOAL
+
+Fix login redirect loop where user logs in successfully
+but is immediately redirected back to login because
+session cookie is not being persisted.
+
+========================
+SCOPE (STRICT)
+
+Modify ONLY:
+
+Backend:
+
+server.js (or main Express entry file)
+
+Do NOT modify:
+
+HTML
+
+Frontend JS
+
+Database
+
+Admin routes logic
+
+========================
+REQUIRED SERVER CONFIG
+
+1️⃣ MUST BE BEFORE ALL MIDDLEWARE
+
+app.set("trust proxy", 1)
+
+2️⃣ REPLACE SESSION MIDDLEWARE WITH EXACT CONFIG
+
+app.use(session({
+name: "repl.sid",
+secret: "change_this_secret_later",
+resave: false,
+saveUninitialized: false,
+proxy: true,
+cookie: {
+httpOnly: true,
+secure: false,
+sameSite: "lax",
+maxAge: 1000 * 60 * 60 * 6
+}
+}))
+
+3️⃣ ENSURE BODY PARSER COMES BEFORE ROUTES
+
+app.use(express.urlencoded({ extended: true }))
+app.use(express.json())
+
+========================
+LOGIN ROUTE FIX (CRITICAL)
+
+After successful authentication, MUST do:
+
+req.session.user = {
+id: user.id || 1,
+role: user.role || "owner"
+};
+
+req.session.save(() => {
+return res.redirect("/admin/dashboard");
+});
+
+DO NOT redirect without req.session.save callback.
+
+========================
+AUTH MIDDLEWARE RULE
+
+Auth check MUST be:
+
+if (req.session && req.session.user)
+
+Do NOT use:
+
+req.session.loggedIn
+
+cookies directly
+
+========================
+STATIC FILE CONFLICT FIX
+
+If dashboard is served statically, ENSURE:
+
+app.get("/admin/dashboard", requireAdmin, (req, res) => {
+res.sendFile(path.join(__dirname, "public/admin/dashboard.html"));
+});
+
+Do NOT allow static middleware to bypass auth.
+
+========================
+STOP CONDITIONS
+
+When:
+
+Login redirects to dashboard
+
+Refresh keeps user logged in
+
+No redirect back to login
+
+Session exists in server logs
+
+No cookie warnings in console
+
+STOP immediately after this step.

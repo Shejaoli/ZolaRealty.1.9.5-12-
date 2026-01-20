@@ -25,15 +25,15 @@ export function setupAuth(app: Express) {
 
   app.use(session({
     name: "repl.sid",
-    secret: "super_secret_key_change_later",
+    secret: "change_this_secret_later",
     resave: false,
     saveUninitialized: false,
     proxy: true,
     store: storage.sessionStore,
     cookie: {
       httpOnly: true,
-      secure: true,
-      sameSite: "none",
+      secure: false,
+      sameSite: "lax",
       maxAge: 1000 * 60 * 60 * 6
     }
   }));
