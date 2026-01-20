@@ -32,9 +32,9 @@ export function setupAuth(app: Express) {
     store: storage.sessionStore,
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 1000 * 60 * 60 * 24 * 7 // 1 week
+      secure: true,
+      sameSite: "none",
+      maxAge: 1000 * 60 * 60 * 6
     }
   }));
 
