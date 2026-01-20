@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertListingSchema, type Listing, type InsertListing } from "@shared/schema";
+import { insertListingSchema, type Listing, type InsertListing, type User } from "@shared/schema";
 import { useState } from "react";
 
 export default function AdminDashboard() {
@@ -20,7 +20,7 @@ export default function AdminDashboard() {
   const [editingListing, setEditingListing] = useState<Listing | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const { data: user, isLoading: userLoading } = useQuery({
+  const { data: user, isLoading: userLoading } = useQuery<User>({
     queryKey: ["/api/admin/me"],
     retry: false,
   });
@@ -128,7 +128,7 @@ export default function AdminDashboard() {
           <h1 className="text-xl font-bold text-primary">Admin Dashboard</h1>
         </div>
         <div className="flex items-center gap-4">
-          <span className="text-sm text-gray-600">Logged in as {user.username}</span>
+          <span className="text-sm text-gray-600">Logged in as {user?.username}</span>
           <Button variant="outline" size="sm" onClick={handleLogout} className="flex items-center gap-2">
             <LogOut className="h-4 w-4" />
             Logout
@@ -217,7 +217,13 @@ export default function AdminDashboard() {
                         <FormItem>
                           <FormLabel>Price</FormLabel>
                           <FormControl>
-                            <Input type="number" placeholder="Price" {...field} onChange={e => field.onChange(parseFloat(e.target.value))} />
+                            <Input 
+                              type="number" 
+                              placeholder="Price" 
+                              {...field} 
+                              value={field.value ?? ""} 
+                              onChange={e => field.onChange(e.target.value === "" ? 0 : parseFloat(e.target.value))} 
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -230,7 +236,11 @@ export default function AdminDashboard() {
                         <FormItem>
                           <FormLabel>Description</FormLabel>
                           <FormControl>
-                            <Textarea placeholder="Property description" {...field} />
+                            <Textarea 
+                              placeholder="Property description" 
+                              {...field} 
+                              value={field.value ?? ""}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -243,7 +253,11 @@ export default function AdminDashboard() {
                         <FormItem>
                           <FormLabel>Image URL</FormLabel>
                           <FormControl>
-                            <Input placeholder="Image URL" {...field} />
+                            <Input 
+                              placeholder="Image URL" 
+                              {...field} 
+                              value={field.value ?? ""}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
