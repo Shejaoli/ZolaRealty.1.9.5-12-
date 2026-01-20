@@ -206,6 +206,22 @@ export async function registerRoutes(
     }
   });
 
+  // Admin Leads CRUD
+  app.get("/api/admin/leads", requireAdmin, async (_req, res) => {
+    const allLeads = await storage.getLeads();
+    res.json(allLeads);
+  });
+
+  app.delete("/api/admin/leads/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteLead(id);
+      res.status(204).end();
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to delete lead" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

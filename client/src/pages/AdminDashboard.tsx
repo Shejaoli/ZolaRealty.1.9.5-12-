@@ -12,7 +12,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertListingSchema, insertBlogSchema, type Listing, type InsertListing, type Blog, type InsertBlog, type User } from "@shared/schema";
+import { insertListingSchema, insertBlogSchema, type Listing, type InsertListing, type Blog, type InsertBlog, type User, type Lead } from "@shared/schema";
 import { useState, useRef } from "react";
 
 export default function AdminDashboard() {
@@ -38,6 +38,11 @@ export default function AdminDashboard() {
 
   const { data: blogs, isLoading: blogsLoading } = useQuery<Blog[]>({
     queryKey: ["/api/admin/blogs"],
+    enabled: !!user,
+  });
+
+  const { data: leads, isLoading: leadsLoading } = useQuery<Lead[]>({
+    queryKey: ["/api/admin/leads"],
     enabled: !!user,
   });
 
@@ -140,6 +145,17 @@ export default function AdminDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blogs"] });
       toast({ title: "Success", description: "Blog post deleted successfully" });
+    },
+  });
+
+  // Lead Mutations
+  const deleteLeadMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/admin/leads/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/leads"] });
+      toast({ title: "Success", description: "Lead deleted successfully" });
     },
   });
 
@@ -271,8 +287,8 @@ export default function AdminDashboard() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">Manage Leads</div>
-              <p className="text-xs text-muted-foreground mt-1">Placeholder for leads management</p>
+              <div className="text-2xl font-bold">{leads?.length || 0}</div>
+              <p className="text-xs text-muted-foreground mt-1">Total inquiries received</p>
             </CardContent>
           </Card>
         </div>
@@ -286,6 +302,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="blogs" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground flex items-center gap-2 px-4 py-2">
               <FileText className="h-4 w-4" />
               Blogs
+            </TabsTrigger>
+            <TabsTrigger value="leads" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground flex items-center gap-2 px-4 py-2">
+              <Users className="h-4 w-4" />
+              Leads
             </TabsTrigger>
           </TabsList>
 
@@ -633,6 +653,92 @@ export default function AdminDashboard() {
                             <Button variant="ghost" size="icon" onClick={() => {
                               if (confirm("Are you sure you want to delete this blog post?")) {
                                 deleteBlogMutation.mutate(blog.id);
+                              }
+                            }} className="text-destructive hover:text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="leads" className="bg-white rounded-lg shadow-sm border p-6 m-0">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary" />
+                Manage Leads
+              </h2>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b bg-gray-50">
+                    <th className="p-3 text-sm font-semibold">Name</th>
+                    <th className="p-3 text-sm font-semibold">Email</th>
+                    <th className="p-3 text-sm font-semibold">Phone</th>
+                    <th className="p-3 text-sm font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {leadsLoading ? (
+                    <tr>
+                      <td colSpan={4} className="p-8 text-center">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                      </td>
+                    </tr>
+                  ) : leads?.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="p-8 text-center text-gray-500">
+                        No leads found.
+                      </td>
+                    </tr>
+                  ) : (
+                    leads?.map((lead) => (
+                      <tr key={lead.id} className="border-b hover:bg-gray-50/50">
+                        <td className="p-3 text-sm font-medium">{lead.name}</td>
+                        <td className="p-3 text-sm text-gray-500">{lead.email}</td>
+                        <td className="p-3 text-sm text-gray-500">{lead.phone || 'N/A'}</td>
+                        <td className="p-3 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                  <FileText className="h-4 w-4" />
+                                </Button>
+                              </DialogTrigger>
+                              <DialogContent>
+                                <DialogHeader>
+                                  <DialogTitle>Lead Details</DialogTitle>
+                                </DialogHeader>
+                                <div className="space-y-4">
+                                  <div>
+                                    <label className="text-sm font-semibold text-gray-500">From</label>
+                                    <p className="text-sm">{lead.name} ({lead.email})</p>
+                                  </div>
+                                  <div>
+                                    <label className="text-sm font-semibold text-gray-500">Phone</label>
+                                    <p className="text-sm">{lead.phone || 'Not provided'}</p>
+                                  </div>
+                                  <div>
+                                    <label className="text-sm font-semibold text-gray-500">Message</label>
+                                    <p className="text-sm whitespace-pre-wrap">{lead.message || 'No message provided'}</p>
+                                  </div>
+                                  <div>
+                                    <label className="text-sm font-semibold text-gray-500">Received On</label>
+                                    <p className="text-sm">{lead.createdAt ? new Date(lead.createdAt).toLocaleString() : 'N/A'}</p>
+                                  </div>
+                                </div>
+                              </DialogContent>
+                            </Dialog>
+                            <Button variant="ghost" size="icon" onClick={() => {
+                              if (confirm("Are you sure you want to delete this lead?")) {
+                                deleteLeadMutation.mutate(lead.id);
                               }
                             }} className="text-destructive hover:text-destructive">
                               <Trash2 className="h-4 w-4" />
