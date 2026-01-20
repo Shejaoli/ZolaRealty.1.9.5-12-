@@ -1,118 +1,135 @@
-# Design Guidelines: High-End Real Estate Platform
+# Design Guidelines: Real Estate Listing Detail Page
 
 ## Design Approach
-**Reference-Based**: Drawing from Airbnb's property card aesthetics, Stripe's professional restraint, and luxury real estate platforms like Sotheby's. This creates sophistication while maintaining marketplace functionality.
+**Reference-Based**: Combining Airbnb's property showcase photography, Sotheby's luxury presentation, and Stripe's professional restraint. Navy Blue (#0F172A) as primary creates trust and sophistication, Burnt Orange (#C2410C) as accent provides warmth and urgency for CTAs.
+
+## Color System
+**Primary**: Navy Blue #0F172A (headers, text, primary buttons)
+**Accent**: Burnt Orange #C2410C (CTAs, highlights, active states)
+**Neutrals**: Slate grays (#F8FAFC, #E2E8F0, #64748B) for backgrounds and borders
+**Success**: Emerald green for availability badges
+**Text**: Navy Blue for primary, Slate-600 for secondary
 
 ## Typography System
-
 **Font Families** (Google Fonts):
-- Display: Inter (700, 600) - Headers, property prices
-- Body: Inter (400, 500) - Descriptions, metadata
-- Accent: Playfair Display (600) - Featured headlines, luxury touches
+- Display: Inter (700, 600) - Property titles, section headers
+- Body: Inter (400, 500) - Descriptions, specs, forms
+- Accent: Playfair Display (600) - Price, luxury touches
 
 **Type Scale**:
-- Hero Headline: 3.5rem/4.5rem (desktop/mobile)
-- Section Headers: 2.5rem/3rem
-- Property Titles: 1.5rem
-- Body Text: 1rem
+- Property Title: 2.5rem (bold)
+- Price: 2rem (Playfair Display, semibold)
+- Section Headers: 1.5rem
+- Body: 1rem
 - Metadata: 0.875rem
-- Price Tags: 1.75rem (semibold)
 
 ## Layout System
+**Spacing Primitives**: Tailwind units of 4, 6, 8, 12, 16, 24
+**Container**: max-w-7xl with px-6
+**Section Padding**: py-16 desktop, py-12 mobile
 
-**Spacing Primitives**: Tailwind units of 2, 4, 6, 8, 12, 16, 24
-- Component padding: p-6, p-8
-- Section spacing: py-16, py-24
-- Grid gaps: gap-4, gap-6, gap-8
-- Container: max-w-7xl with px-6
+## Page Structure
 
-**Grid Strategy**:
-- Property Cards: grid-cols-1 md:grid-cols-2 lg:grid-cols-3
-- Blog Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-3
-- Featured Properties: 2-column asymmetric split
+### Image Gallery Section (Top)
+**Main Gallery Layout**:
+- Primary hero image: Full-width, 60vh height
+- Thumbnail strip overlay (bottom-right): 4-5 preview thumbnails (100px each) with "+12 photos" indicator
+- Controls: Full-screen view button, navigation arrows, favorite heart icon
+- Image counter overlay (top-left): "1 / 24"
+- All overlays: Blurred background with white text
 
-## Component Library
+### Content Grid (Two-Column Desktop)
+**Left Column (65% width)**:
 
-### Navigation
-**Sticky Header** with backdrop blur:
-- Logo (left), search bar (center), user menu + CTA button (right)
-- Secondary nav: Property Types, Locations, For Sale/Rent tabs
-- Mobile: Hamburger menu with slide-out drawer
+**Property Header**:
+- Price (Burnt Orange, Playfair Display, large)
+- Full address with location pin icon
+- Property status badge (For Sale/Under Contract)
+- Share and save icons
 
-### Property Cards
-**Elevated Card Design**:
-- Large image (16:10 ratio) with badge overlays (Featured/New/Sold)
-- Price (prominent, top-right overlay with blur background)
-- Property title, location with pin icon
-- Key specs: beds, baths, sqft in icon grid
-- Favorite heart icon (top-right)
-- Subtle shadow on hover with 2px lift transform
+**Key Details Grid**:
+- 4-column grid: Bedrooms, Bathrooms, Square Footage, Lot Size
+- Large numbers with small labels, icons above numbers
 
-### Search & Filters
-**Inline Filter Bar**:
-- Location autocomplete, price range slider, property type chips
-- Advanced filters in expandable panel
-- Active filter pills with dismiss option
+**Description Section**:
+- Section header "About This Property"
+- Rich paragraph content (max-w-prose)
+- "Show More" expansion if text exceeds 5 lines
 
-### Hero Section (Homepage)
-**Full-Width Split Layout** (60/40):
-- Left: Large hero image showcase (high-end property exterior/interior)
-- Right: Search overlay card with blur background containing:
-  - Headline: "Find Your Dream Property"
-  - Subheadline describing unique value
-  - Location search + Quick filters
-  - Primary CTA: "Start Searching"
-- Height: 85vh on desktop, stacks on mobile
+**Features & Amenities**:
+- Section header
+- Multi-column checklist (2 columns): checkmarks in Burnt Orange
+- Categories: Interior, Exterior, Community
 
-### Blog Components
-**Magazine-Style Cards**:
-- Large feature image (2:1 ratio)
-- Category tag, reading time, date
-- Title (Playfair Display accent)
-- Author info with avatar
-- Excerpt preview (2 lines max)
+**Location & Neighborhood**:
+- Embedded map (400px height)
+- Nearby amenities list with distance indicators
+- Walkability/transit score badges
 
-### Footer
-**Three-Column Layout**:
-- Company info + social links
-- Quick navigation (Buy, Sell, Rent, Blog)
-- Newsletter signup with inline form
-- Contact info, trust badges, legal links
+**Right Column (35% width, Sticky)**:
 
-## Animations
-**Minimal & Purposeful**:
-- Card hover: translateY(-2px) + shadow increase
-- Image lazy load: subtle fade-in
-- Filter panel: slide-down expansion
-- All transitions: 200-300ms ease-in-out
+**Contact Agent Card**:
+- Agent photo (circular, 80px)
+- Name, title, company
+- Contact form fields: Name, Email, Phone, Message
+- Primary CTA button "Request Information" (Burnt Orange background)
+- Secondary button "Schedule Tour"
+- Agent credentials/certifications
+
+**Property Quick Stats**:
+- Listing ID, Days on Market, Property Type
+- Year Built, HOA Fees, Tax Information
+
+**Similar Properties Section** (Below Grid):
+- Section header "Similar Listings"
+- 3-column grid of property cards (same style as existing guidelines)
+
+## Component Details
+
+### Image Gallery Component
+- Main image with smooth transitions
+- Thumbnail grid appears on hover
+- Click opens full-screen lightbox with keyboard navigation
+- All gallery controls have blurred backgrounds for visibility
+
+### Contact Form
+- Input fields: 1px Navy Blue border, rounded corners
+- Focus state: 2px Burnt Orange ring
+- Labels above fields (Navy Blue)
+- Submit button: Burnt Orange background, white text
+- Form includes privacy notice below submit
+
+### Property Specifications Table
+- Clean two-column layout (label: value)
+- Alternating subtle background for rows
+- Section dividers between categories
+- Icons next to key specs
+
+## Icons
+**Heroicons** (outline): bed, bath, ruler, map-pin, heart, share, phone, envelope, check-circle, arrow-right, camera
 
 ## Images
 
-### Homepage Hero
-**Primary Image**: Luxury property exterior at golden hour - modern architecture with clean lines, floor-to-ceiling windows. Professional real estate photography quality.
+### Hero Gallery
+**Primary Images**: Professional real estate photography showcasing property exterior, living spaces, kitchen, bedrooms, bathrooms, backyard. High-resolution, properly lit. 24+ images total.
 
-### Property Listings
-**Card Images**: Mix of exterior shots, living rooms, kitchens - all professional photography. Consistent 16:10 aspect ratio across all cards.
+### Map Integration
+**Interactive Map**: Embedded Google Maps or Mapbox showing property location with surrounding area context.
 
-### Blog
-**Featured Images**: Lifestyle imagery - moving boxes, interior design, neighborhood scenes, market charts. 2:1 aspect ratio for horizontal cards.
+### Agent Photo
+**Professional Headshot**: High-quality portrait on neutral background, circular crop.
 
-### About/Contact Sections  
-**Team Photos**: Professional headshots in consistent style. Office environment shots for credibility.
-
-## Icons
-**Heroicons** (outline style via CDN) for UI elements: search, filter, heart, bed, bath, location pin, arrow, menu, close, user profile.
+## Animations
+**Purposeful Only**:
+- Gallery transitions: 300ms fade
+- Sticky sidebar: Smooth scroll behavior
+- Form focus: 200ms border color transition
+- Card hover: translateY(-2px) shadow increase
 
 ## Accessibility
-- Form inputs with visible labels, consistent border treatment in both modes
-- Focus states: 2px accent color ring
-- Min touch targets: 44x44px
-- ARIA labels on icon-only buttons
-- Color contrast meets WCAG AA in both light/dark modes
-
-## Dark Mode Strategy
-Theme toggle in header. Implement using CSS custom properties or Tailwind dark: variant. Key differences:
-- Background transitions smoothly between modes
-- Maintain card elevation through subtle borders in dark mode
-- Property images remain vibrant, UI elements adjust
-- Search overlays with appropriate blur + background opacity
+- Gallery keyboard navigation (arrow keys)
+- Form labels visible and associated
+- Focus indicators: 2px Burnt Orange ring
+- Alt text for all images
+- ARIA labels for icon buttons
+- Contact form validation messages
