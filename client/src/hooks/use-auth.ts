@@ -3,7 +3,7 @@ import type { User } from "@shared/models/auth";
 
 async function fetchUser(): Promise<User | null> {
   const response = await fetch("/api/auth/user", {
-    credentials: "same-origin",
+    credentials: "include",
   });
 
   if (response.status === 401) {
