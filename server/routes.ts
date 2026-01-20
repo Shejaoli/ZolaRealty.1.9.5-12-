@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
@@ -9,10 +9,27 @@ import path from "path";
 import express from "express";
 import { eq, and, ne } from "drizzle-orm";
 import { db } from "./db";
-import { users } from "@shared/schema";
+import { users, insertLeadSchema } from "@shared/schema";
 
 import sharp from "sharp";
 import fs from "fs/promises";
+
+// Rate limiting for lead submissions
+const leadSubmissions = new Map<string, number>();
+const MAX_SUBMISSIONS = 5;
+const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour
+
+// Admin middleware
+function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!req.isAuthenticated() || !req.user) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  const user = req.user as any;
+  if (user.role !== "admin" && user.role !== "owner") {
+    return res.status(403).json({ message: "Forbidden - Admin access required" });
+  }
+  next();
+}
 
 const upload = multer({
   storage: multer.diskStorage({
