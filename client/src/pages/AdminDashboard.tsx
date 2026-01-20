@@ -7,13 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2 } from "lucide-react";
+import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2, Upload } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertListingSchema, insertBlogSchema, type Listing, type InsertListing, type Blog, type InsertBlog, type User } from "@shared/schema";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
@@ -22,6 +22,9 @@ export default function AdminDashboard() {
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
   const [isListingDialogOpen, setIsListingDialogOpen] = useState(false);
   const [isBlogDialogOpen, setIsBlogDialogOpen] = useState(false);
+  const listingFileRef = useRef<HTMLInputElement>(null);
+  const blogFileRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const { data: user, isLoading: userLoading } = useQuery<User>({
     queryKey: ["/api/admin/me"],
@@ -37,6 +40,32 @@ export default function AdminDashboard() {
     queryKey: ["/api/admin/blogs"],
     enabled: !!user,
   });
+
+  const uploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) throw new Error("Upload failed");
+      return res.json();
+    },
+  });
+
+  async function handleImageUpload(file: File, form: any) {
+    setIsUploading(true);
+    try {
+      const { url } = await uploadMutation.mutateAsync(file);
+      form.setValue("image", url);
+      toast({ title: "Success", description: "Image uploaded successfully" });
+    } catch (err) {
+      toast({ title: "Upload failed", variant: "destructive" });
+    } finally {
+      setIsUploading(false);
+    }
+  }
 
   // Listing Mutations
   const createListingMutation = useMutation({
@@ -339,13 +368,44 @@ export default function AdminDashboard() {
                         name="image"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Image URL</FormLabel>
+                            <FormLabel>Image</FormLabel>
                             <FormControl>
-                              <Input 
-                                placeholder="Image URL" 
-                                {...field} 
-                                value={field.value ?? ""}
-                              />
+                              <div className="flex flex-col gap-4">
+                                {field.value && (
+                                  <img 
+                                    src={field.value} 
+                                    alt="Preview" 
+                                    className="w-full h-32 object-cover rounded-md border" 
+                                  />
+                                )}
+                                <div className="flex gap-2">
+                                  <Input 
+                                    placeholder="Image URL" 
+                                    {...field} 
+                                    value={field.value ?? ""}
+                                    className="flex-1"
+                                  />
+                                  <input 
+                                    type="file" 
+                                    className="hidden" 
+                                    ref={listingFileRef}
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                      const file = e.target.files?.[0];
+                                      if (file) handleImageUpload(file, listingForm);
+                                    }}
+                                  />
+                                  <Button 
+                                    type="button" 
+                                    variant="outline" 
+                                    size="icon"
+                                    disabled={isUploading}
+                                    onClick={() => listingFileRef.current?.click()}
+                                  >
+                                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                                  </Button>
+                                </div>
+                              </div>
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -469,9 +529,44 @@ export default function AdminDashboard() {
                         name="image"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Cover Image URL</FormLabel>
+                            <FormLabel>Cover Image</FormLabel>
                             <FormControl>
-                              <Input placeholder="Image URL" {...field} value={field.value ?? ""} />
+                              <div className="flex flex-col gap-4">
+                                {field.value && (
+                                  <img 
+                                    src={field.value} 
+                                    alt="Preview" 
+                                    className="w-full h-32 object-cover rounded-md border" 
+                                  />
+                                )}
+                                <div className="flex gap-2">
+                                  <Input 
+                                    placeholder="Image URL" 
+                                    {...field} 
+                                    value={field.value ?? ""}
+                                    className="flex-1"
+                                  />
+                                  <input 
+                                    type="file" 
+                                    className="hidden" 
+                                    ref={blogFileRef}
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                      const file = e.target.files?.[0];
+                                      if (file) handleImageUpload(file, blogForm);
+                                    }}
+                                  />
+                                  <Button 
+                                    type="button" 
+                                    variant="outline" 
+                                    size="icon"
+                                    disabled={isUploading}
+                                    onClick={() => blogFileRef.current?.click()}
+                                  >
+                                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                                  </Button>
+                                </div>
+                              </div>
                             </FormControl>
                             <FormMessage />
                           </FormItem>

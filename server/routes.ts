@@ -6,6 +6,25 @@ import express from "express";
 import path from "path";
 import fs from "fs/promises";
 import { requireAdmin } from "./auth";
+import multer from "multer";
+
+const storage_config = multer.diskStorage({
+  destination: async (req, file, cb) => {
+    const uploadDir = path.join("uploads", "original");
+    try {
+      await fs.mkdir(uploadDir, { recursive: true });
+      cb(null, uploadDir);
+    } catch (err) {
+      cb(err as Error, uploadDir);
+    }
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({ storage: storage_config });
 
 export async function registerRoutes(
   app: Express
@@ -38,7 +57,15 @@ export async function registerRoutes(
 
   app.get("/uploads/large/:filename", serveWithFallback("large"));
   app.get("/uploads/thumb/:filename", serveWithFallback("thumb"));
+  app.get("/uploads/original/:filename", serveWithFallback("original"));
   app.use("/uploads", express.static("uploads"));
+
+  // Upload endpoint
+  app.post("/api/admin/upload", requireAdmin, upload.single("image"), (req, res) => {
+    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+    const url = `/uploads/original/${req.file.filename}`;
+    res.json({ url });
+  });
 
   // Public READ-ONLY API for listings
   app.get("/api/public/listings", async (req, res) => {
