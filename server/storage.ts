@@ -1,25 +1,13 @@
 import {
-  users, listings, blogs, leads,
-  type User, type InsertUser,
+  listings, blogs, leads,
   type Listing, type InsertListing,
   type Blog, type InsertBlog,
   type Lead, type InsertLead
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
-import session from "express-session";
-import connectPg from "connect-pg-simple";
-import { pool } from "./db";
-import bcrypt from "bcryptjs";
-
-const PostgresSessionStore = connectPg(session);
+import { desc, eq } from "drizzle-orm";
 
 export interface IStorage {
-  // Users
-  getUser(id: number): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-
   // Listings
   getListings(): Promise<Listing[]>;
   getListing(id: number): Promise<Listing | undefined>;
@@ -40,52 +28,9 @@ export interface IStorage {
   getLead(id: number): Promise<Lead | undefined>;
   updateLead(id: number, lead: Partial<InsertLead>): Promise<Lead>;
   deleteLead(id: number): Promise<void>;
-
-  sessionStore: session.Store;
 }
 
 export class DatabaseStorage implements IStorage {
-  sessionStore: session.Store;
-
-  constructor() {
-    this.sessionStore = new PostgresSessionStore({
-      pool,
-      tableName: 'session',
-      createTableIfMissing: false, // Table already created via SQL
-      errorLog: (err) => {
-        console.error("Session store error:", err);
-      }
-    });
-  }
-
-  // Users
-  async getUser(id: number): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user;
-  }
-
-  async getUsers(): Promise<User[]> {
-    return await db.select().from(users);
-  }
-
-  async deleteUser(id: number): Promise<void> {
-    await db.delete(users).where(eq(users.id, id));
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const hashedPassword = await bcrypt.hash(insertUser.password, 10);
-    const [user] = await db.insert(users).values({
-      ...insertUser,
-      password: hashedPassword,
-    } as any).returning();
-    return user;
-  }
-
   // Listings
   async getListings(): Promise<Listing[]> {
     return await db.select().from(listings);
@@ -175,4 +120,3 @@ export class DatabaseStorage implements IStorage {
 }
 
 export const storage = new DatabaseStorage();
-

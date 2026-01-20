@@ -1,18 +1,22 @@
-import { useRoute } from "wouter";
 import { Layout } from "@/components/layout/Layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
-import { Post } from "@shared/schema";
+import { Blog } from "@shared/schema";
 import { Loader2, ArrowLeft } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useRoute } from "wouter";
 
 export default function BlogDetail() {
   const [match, params] = useRoute("/blog/:slug");
   const slug = params?.slug;
 
-  const { data: post, isLoading } = useQuery<Post>({
+  const { data: post, isLoading } = useQuery<Blog>({
     queryKey: [`/api/public/blogs/${slug}`],
+    queryFn: async () => {
+      const res = await fetch(`/api/public/blogs/${slug}`);
+      if (!res.ok) throw new Error("Post not found");
+      return res.json();
+    }
   });
 
   if (isLoading) {
@@ -69,7 +73,7 @@ export default function BlogDetail() {
             {post.image && (
               <div className="rounded-xl overflow-hidden border bg-muted">
                 <img 
-                  src={post.image.startsWith('http') || post.image.startsWith('/') ? post.image : `/uploads/large/${post.image}`} 
+                  src={post.image} 
                   alt={post.title} 
                   className="w-full h-auto object-cover"
                 />

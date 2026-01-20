@@ -1,16 +1,20 @@
 import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
-import { Post } from "@shared/schema";
+import { type Blog } from "@shared/schema";
 import { Link } from "wouter";
 
-export default function Blog() {
-  const { data: posts, isLoading } = useQuery<Post[]>({
+export default function BlogPage() {
+  const { data: posts, isLoading } = useQuery<Blog[]>({
     queryKey: ["/api/public/blogs"],
+    queryFn: async () => {
+      const res = await fetch("/api/public/blogs");
+      if (!res.ok) throw new Error("Failed to fetch blogs");
+      return res.json();
+    }
   });
 
   return (
@@ -51,15 +55,10 @@ export default function Blog() {
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      {post.summary && (
-                        <p className="text-sm leading-relaxed text-gray-800 line-clamp-3">
-                          {post.summary}
-                        </p>
-                      )}
                       {post.image && (
                         <div className="rounded-md overflow-hidden border">
                           <img 
-                            src={post.image.startsWith('http') || post.image.startsWith('/') ? post.image : `/uploads/thumb/${post.image}`} 
+                            src={post.image} 
                             alt={post.title} 
                             className="w-full h-auto object-cover max-h-[500px]" 
                           />

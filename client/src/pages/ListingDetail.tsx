@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useCreateContact } from "@/hooks/use-contacts";
 import { MapPin, Building2, Ruler, Phone, Mail, CheckCircle2, ArrowLeft, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
@@ -13,12 +12,11 @@ import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertContactSchema, Listing } from "@shared/schema";
+import { insertLeadSchema, Listing } from "@shared/schema";
 import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
-const formSchema = insertContactSchema.extend({
-  propertyId: z.number().optional(),
-});
+const formSchema = insertLeadSchema;
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -26,18 +24,22 @@ export default function ListingDetail() {
   const [match, params] = useRoute("/listings/:id");
   const id = parseInt(params?.id || "0");
   const { data: listing, isLoading } = useQuery<Listing>({
-    queryKey: [`/api/listings/${id}`],
+    queryKey: [`/api/public/listings/${id}`],
+    queryFn: async () => {
+      const res = await fetch(`/api/public/listings/${id}`);
+      if (!res.ok) throw new Error("Listing not found");
+      return res.json();
+    }
   });
-  const { mutate: sendMessage, isPending } = useCreateContact();
   const { toast } = useToast();
+  const [isPending, setIsPending] = useState(false);
   
-  // Use first image as main, others as gallery
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      propertyId: id,
+      listingId: id,
       message: "I am interested in this property. Please contact me.",
     },
   });
@@ -65,19 +67,20 @@ export default function ListingDetail() {
     );
   }
 
-  const images = (listing.images as string[]) || [];
-  const features = (listing.features as string[]) || [];
+  const images = listing.image ? [listing.image] : [];
+  const features: string[] = [];
 
   const onSubmit = (data: FormValues) => {
-    const payload = { ...data, listingId: id };
-    apiRequest("POST", "/api/public/leads", payload)
+    setIsPending(true);
+    apiRequest("POST", "/api/public/contacts", { ...data, listingId: id })
       .then(() => {
         toast({ title: "Success", description: "Your inquiry has been sent." });
         form.reset();
       })
       .catch((err) => {
         toast({ title: "Error", description: err.message, variant: "destructive" });
-      });
+      })
+      .finally(() => setIsPending(false));
   };
 
   return (
@@ -99,25 +102,7 @@ export default function ListingDetail() {
                   alt={listing.title}
                   className="w-full h-full object-cover"
                 />
-                <Badge className="absolute top-4 left-4 text-lg py-1 px-3 bg-accent text-white">
-                  {listing.status}
-                </Badge>
               </div>
-              {images.length > 1 && (
-                <div className="flex gap-4 overflow-x-auto pb-2">
-                  {images.map((img, idx) => (
-                    <button 
-                      key={idx}
-                      onClick={() => setActiveImageIndex(idx)}
-                      className={`relative flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden border-2 transition-all ${
-                        activeImageIndex === idx ? "border-accent ring-2 ring-accent/20" : "border-transparent opacity-70 hover:opacity-100"
-                      }`}
-                    >
-                      <img src={img} alt={`View ${idx}`} className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             {/* Details */}
@@ -125,35 +110,10 @@ export default function ListingDetail() {
               <div className="flex justify-between items-start mb-6">
                 <div>
                   <h1 className="text-3xl md:text-4xl font-bold font-display mb-2">{listing.title}</h1>
-                  <div className="flex items-center text-muted-foreground text-lg">
-                    <MapPin className="w-5 h-5 mr-2" />
-                    {listing.location}
-                  </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-bold text-primary">{listing.price}</div>
+                  <div className="text-3xl font-bold text-primary">${listing.price}</div>
                   <div className="text-muted-foreground">Price</div>
-                </div>
-              </div>
-
-              <div className="flex gap-6 py-6 border-y border-border">
-                <div className="flex items-center">
-                  <div className="p-3 bg-muted rounded-full mr-3">
-                    <Building2 className="w-6 h-6 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Type</p>
-                    <p className="font-semibold">{listing.type}</p>
-                  </div>
-                </div>
-                <div className="flex items-center">
-                  <div className="p-3 bg-muted rounded-full mr-3">
-                    <Ruler className="w-6 h-6 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Size</p>
-                    <p className="font-semibold">{listing.size}</p>
-                  </div>
                 </div>
               </div>
 
@@ -163,20 +123,6 @@ export default function ListingDetail() {
                   {listing.description}
                 </p>
               </div>
-
-              {features.length > 0 && (
-                <div className="mt-8">
-                  <h3 className="text-xl font-bold mb-4">Features</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {features.map((feature, idx) => (
-                      <div key={idx} className="flex items-center text-muted-foreground">
-                        <CheckCircle2 className="w-5 h-5 mr-2 text-accent" />
-                        {feature}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
@@ -198,8 +144,8 @@ export default function ListingDetail() {
                   <a href="tel:+250783690402" className="flex items-center hover:text-accent transition-colors">
                     <Phone className="w-4 h-4 mr-3" /> +250 783 690 402
                   </a>
-                  <a href="mailto:ndisanzemarine@gmail.com" className="flex items-center hover:text-accent transition-colors">
-                    <Mail className="w-4 h-4 mr-3" /> ndisanzemarine@gmail.com
+                  <a href="mailto:zolarealestateconsultancy@gmail.com" className="flex items-center hover:text-accent transition-colors">
+                    <Mail className="w-4 h-4 mr-3" /> zolarealestateconsultancy@gmail.com
                   </a>
                 </div>
 

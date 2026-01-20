@@ -1,10 +1,9 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Phone, Mail, User } from "lucide-react";
+import { Menu, Phone, Mail } from "lucide-react";
 import { FaLinkedin, FaInstagram, FaFacebook } from "react-icons/fa";
 import { useState } from "react";
-import { useAuth } from "@/hooks/use-auth";
 
 // Import Logo (Assuming no logo image provided, text fallback for now)
 const Logo = () => (
@@ -16,7 +15,6 @@ const Logo = () => (
 export function Navbar() {
   const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
-  const { user } = useAuth();
 
   const navItems = [
     { label: "Home", href: "/" },
@@ -24,10 +22,6 @@ export function Navbar() {
     { label: "Listings", href: "/listings" },
     { label: "Blog", href: "/blog" },
   ];
-
-  if (user?.isAdmin) {
-    navItems.push({ label: "Admin", href: "/admin" });
-  }
 
   const socialLinks = [
     { icon: FaLinkedin, href: "https://www.linkedin.com/in/ndisanze-marine/" },
@@ -93,11 +87,6 @@ export function Navbar() {
               {item.label}
             </Link>
           ))}
-          <Link href="/admin">
-            <Button variant="ghost" size="icon" className="text-foreground hover:text-accent">
-              <User className="w-5 h-5" />
-            </Button>
-          </Link>
           <Link href="/contact">
             <Button variant="accent" size="sm">Get in Touch</Button>
           </Link>
@@ -128,7 +117,6 @@ export function Navbar() {
                       location === item.href ? "text-accent" : "text-foreground"
                     }`}
                   >
-                    {item.label === "Admin" && <User className="w-5 h-5" />}
                     {item.label}
                   </Link>
                 ))}
