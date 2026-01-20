@@ -3,8 +3,8 @@ import connectPg from "connect-pg-simple";
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Express } from "express";
-import { pool } from "../db";
-import { storage } from "../storage";
+import { pool } from "./db";
+import { storage } from "./storage";
 import bcrypt from "bcryptjs";
 import { User } from "@shared/schema";
 
