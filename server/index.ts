@@ -179,9 +179,11 @@ async function seedDatabase() {
     const adminUsername = "admin";
     const existingUser = await storage.getUserByUsername(adminUsername);
     if (!existingUser) {
+      const { hashPassword } = await import("./auth");
+      const hashedPassword = await hashPassword("admin123zola");
       await storage.createUser({
         username: adminUsername,
-        password: "admin123zola",
+        password: hashedPassword,
         role: "owner",
       } as any);
       console.log("Admin user created successfully with password admin123zola");
