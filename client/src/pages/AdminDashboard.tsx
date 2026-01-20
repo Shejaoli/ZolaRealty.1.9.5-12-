@@ -168,6 +168,11 @@ export default function AdminDashboard() {
       price: 0,
       category: "Residential",
       size: "",
+      offerType: "buy",
+      rooms: 0,
+      bedrooms: 0,
+      bathrooms: 0,
+      garages: 0,
       image: "",
     },
   });
@@ -201,6 +206,11 @@ export default function AdminDashboard() {
       price: listing.price || 0,
       category: listing.category || "Residential",
       size: listing.size || "",
+      offerType: listing.offerType || "buy",
+      rooms: listing.rooms || 0,
+      bedrooms: listing.bedrooms || 0,
+      bathrooms: listing.bathrooms || 0,
+      garages: listing.garages || 0,
       image: listing.image || "",
     });
     setIsListingDialogOpen(true);
@@ -333,7 +343,7 @@ export default function AdminDashboard() {
                     Add Listing
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[500px]">
+                <DialogContent className="sm:max-w-[600px] overflow-y-auto max-h-[90vh]">
                   <DialogHeader>
                     <DialogTitle>{editingListing ? "Edit Listing" : "Add New Listing"}</DialogTitle>
                   </DialogHeader>
@@ -352,22 +362,25 @@ export default function AdminDashboard() {
                           </FormItem>
                         )}
                       />
+                      
                       <div className="grid grid-cols-2 gap-4">
                         <FormField
                           control={listingForm.control}
-                          name="price"
+                          name="offerType"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Price</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  type="number" 
-                                  placeholder="Price" 
-                                  {...field} 
-                                  value={field.value ?? ""} 
-                                  onChange={e => field.onChange(e.target.value === "" ? 0 : parseFloat(e.target.value))} 
-                                />
-                              </FormControl>
+                              <FormLabel>Offer Type</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value ?? "buy"}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select type" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="rent">For Rent</SelectItem>
+                                  <SelectItem value="buy">For Sale</SelectItem>
+                                </SelectContent>
+                              </Select>
                               <FormMessage />
                             </FormItem>
                           )}
@@ -395,19 +408,93 @@ export default function AdminDashboard() {
                           )}
                         />
                       </div>
-                      <FormField
-                        control={listingForm.control}
-                        name="size"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Land Size</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g. 500 sqm or 2 hectares" {...field} value={field.value ?? ""} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={listingForm.control}
+                          name="price"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Price</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="number" 
+                                  placeholder="Price" 
+                                  {...field} 
+                                  value={field.value ?? ""} 
+                                  onChange={e => field.onChange(e.target.value === "" ? 0 : parseFloat(e.target.value))} 
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={listingForm.control}
+                          name="size"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Land Size</FormLabel>
+                              <FormControl>
+                                <Input placeholder="e.g. 500 sqm" {...field} value={field.value ?? ""} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-4">
+                        <FormField
+                          control={listingForm.control}
+                          name="rooms"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Rooms</FormLabel>
+                              <FormControl>
+                                <Input type="number" {...field} value={field.value ?? ""} onChange={e => field.onChange(e.target.value === "" ? 0 : parseInt(e.target.value))} />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={listingForm.control}
+                          name="bedrooms"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Bedrooms</FormLabel>
+                              <FormControl>
+                                <Input type="number" {...field} value={field.value ?? ""} onChange={e => field.onChange(e.target.value === "" ? 0 : parseInt(e.target.value))} />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={listingForm.control}
+                          name="bathrooms"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Baths</FormLabel>
+                              <FormControl>
+                                <Input type="number" {...field} value={field.value ?? ""} onChange={e => field.onChange(e.target.value === "" ? 0 : parseInt(e.target.value))} />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={listingForm.control}
+                          name="garages"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Garages</FormLabel>
+                              <FormControl>
+                                <Input type="number" {...field} value={field.value ?? ""} onChange={e => field.onChange(e.target.value === "" ? 0 : parseInt(e.target.value))} />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
                       <FormField
                         control={listingForm.control}
                         name="description"
@@ -425,6 +512,7 @@ export default function AdminDashboard() {
                           </FormItem>
                         )}
                       />
+                      
                       <FormField
                         control={listingForm.control}
                         name="image"
@@ -456,9 +544,8 @@ export default function AdminDashboard() {
                                     <div className="space-y-2">
                                       <Upload className="h-8 w-8 mx-auto text-gray-400" />
                                       <div className="text-sm text-gray-600">
-                                        <span className="font-semibold text-primary">Click to upload</span> or drag and drop
+                                        <span className="font-semibold text-primary">Click to upload</span>
                                       </div>
-                                      <p className="text-xs text-gray-500">PNG, JPG or WEBP (max. 5MB)</p>
                                     </div>
                                   )}
                                   <input 
@@ -511,7 +598,7 @@ export default function AdminDashboard() {
                   <tr className="border-b bg-gray-50">
                     <th className="p-3 text-sm font-semibold">Title</th>
                     <th className="p-3 text-sm font-semibold">Category</th>
-                    <th className="p-3 text-sm font-semibold">Price</th>
+                    <th className="p-3 text-sm font-semibold">Type</th>
                     <th className="p-3 text-sm font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
@@ -525,7 +612,7 @@ export default function AdminDashboard() {
                   ) : listings?.length === 0 ? (
                     <tr>
                       <td colSpan={4} className="p-8 text-center text-gray-500">
-                        No listings found. Start by adding one.
+                        No listings found.
                       </td>
                     </tr>
                   ) : (
@@ -533,7 +620,7 @@ export default function AdminDashboard() {
                       <tr key={listing.id} className="border-b hover:bg-gray-50/50">
                         <td className="p-3 text-sm font-medium">{listing.title}</td>
                         <td className="p-3 text-sm text-gray-600">{listing.category}</td>
-                        <td className="p-3 text-sm">${listing.price?.toLocaleString()}</td>
+                        <td className="p-3 text-sm text-gray-600 capitalize">{listing.offerType}</td>
                         <td className="p-3 text-right">
                           <div className="flex items-center justify-end gap-2">
                             <Button variant="ghost" size="icon" onClick={() => handleEditListing(listing)}>
@@ -638,9 +725,8 @@ export default function AdminDashboard() {
                                     <div className="space-y-2">
                                       <Upload className="h-8 w-8 mx-auto text-gray-400" />
                                       <div className="text-sm text-gray-600">
-                                        <span className="font-semibold text-primary">Click to upload</span> or drag and drop
+                                        <span className="font-semibold text-primary">Click to upload</span>
                                       </div>
-                                      <p className="text-xs text-gray-500">PNG, JPG or WEBP (max. 5MB)</p>
                                     </div>
                                   )}
                                   <input 

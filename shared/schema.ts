@@ -18,6 +18,11 @@ export const listings = pgTable("listings", {
   category: text("category", { enum: ["Industrial", "Commercial", "Residential"] }),
   size: text("size"),
   image: text("image"),
+  offerType: text("offer_type", { enum: ["rent", "buy"] }),
+  rooms: integer("rooms"),
+  bedrooms: integer("bedrooms"),
+  bathrooms: integer("bathrooms"),
+  garages: integer("garages"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
