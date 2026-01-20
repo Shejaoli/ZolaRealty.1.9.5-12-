@@ -13,6 +13,7 @@ const PostgresStore = connectPg(session);
 export function setupAuth(app: Express) {
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "zola-secret-key",
+    name: "repl.sid",
     resave: false,
     saveUninitialized: false,
     store: new PostgresStore({
@@ -20,13 +21,13 @@ export function setupAuth(app: Express) {
       tableName: "session",
       createTableIfMissing: false,
     }),
+    proxy: true,
     cookie: {
       httpOnly: true,
-      secure: app.get("env") === "production",
+      secure: true,
       maxAge: 6 * 60 * 60 * 1000, // 6 hours
-      sameSite: "lax",
+      sameSite: "none",
     },
-    proxy: true,
   };
 
   if (app.get("env") === "production") {
@@ -74,7 +75,13 @@ export function setupAuth(app: Express) {
       if (!user) return res.status(401).json({ message: info.message || "Invalid credentials" });
       req.logIn(user, (err) => {
         if (err) return next(err);
-        return res.json({ message: "Login successful", user: { id: user.id, username: user.username, role: user.role } });
+        req.session.save((err) => {
+          if (err) return next(err);
+          return res.json({ 
+            message: "Login successful", 
+            user: { id: user.id, username: user.username, role: user.role } 
+          });
+        });
       });
     })(req, res, next);
   });

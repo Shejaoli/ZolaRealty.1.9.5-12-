@@ -1,0 +1,113 @@
+Do NOT switch modes.
+Do NOT use autonomous mode.
+Do NOT summarize.
+Do NOT explain.
+MAKE REAL CODE CHANGES.
+
+========================
+CURRENT STEP
+
+SESSION + COOKIE PERSISTENCE STEP 8 — FIX LOGIN REDIRECT LOOP
+
+This step ONLY.
+Do NOT modify dashboard or CRUD functionality.
+Do NOT redesign blog cards or public pages.
+
+========================
+GOAL
+
+Ensure admin login persists across refreshes and tabs
+
+Fix redirect loop (login → “welcome back” → login)
+
+Session cookie configuration must work on Replit HTTPS proxy
+
+========================
+SCOPE (STRICT)
+
+Modify ONLY:
+
+Backend:
+
+Session middleware (express-session / connect-pg-simple / sqlite-session config)
+
+Admin login route /api/admin/login
+
+Admin session check route /api/admin/session
+
+Frontend:
+
+Login page fetch requests
+
+Do NOT modify:
+
+Dashboard layout
+
+Blog, Listings, or Leads CRUD
+
+========================
+FIX RULES
+
+1️⃣ Session Middleware
+
+app.use(session({
+  store: new pgSession({ pool: dbPool, tableName: 'session' }),
+  name: "repl.sid",
+  secret: "super_secret_key_change_later",
+  resave: false,
+  saveUninitialized: false,
+  proxy: true,
+  cookie: {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 1000 * 60 * 60 * 6 // 6 hours
+  }
+}));
+
+
+2️⃣ Login Route
+
+// POST /api/admin/login
+const user = await db.query('SELECT * FROM users WHERE username=$1', [username]);
+if (!user) return res.status(401).json({ message: "invalid credentials" });
+const valid = await bcrypt.compare(password, user.password_hash);
+if (!valid) return res.status(401).json({ message: "invalid credentials" });
+
+req.session.user = { id: user.id, role: user.role };
+req.session.save(() => res.json({ message: "login successful" }));
+
+
+3️⃣ Frontend fetch
+
+fetch("/api/admin/login", {
+  method: "POST",
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ username, password })
+});
+
+
+4️⃣ Session Check Middleware
+
+function requireAdmin(req, res, next) {
+  if (req.session && req.session.user) return next();
+  return res.status(401).json({ message: "unauthorized" });
+}
+
+========================
+STOP CONDITIONS
+
+When:
+
+Admin login persists across refresh/tab
+
+No redirect loop occurs after “welcome back”
+
+Session cookie visible in browser DevTools
+
+Dashboard accessible immediately after login
+
+No console or network errors
+
+STOP immediately after this step.
