@@ -1,10 +1,11 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertLeadSchema } from "@shared/schema";
+import { insertLeadSchema, insertListingSchema } from "@shared/schema";
 import express from "express";
 import path from "path";
 import fs from "fs/promises";
+import { requireAdmin } from "./auth";
 
 export async function registerRoutes(
   app: Express
@@ -99,6 +100,42 @@ export async function registerRoutes(
       res.status(201).json(contact);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to create lead" });
+    }
+  });
+
+  // Admin Listings CRUD
+  app.get("/api/admin/listings", requireAdmin, async (_req, res) => {
+    const allListings = await storage.getListings();
+    res.json(allListings);
+  });
+
+  app.post("/api/admin/listings", requireAdmin, async (req, res) => {
+    try {
+      const input = insertListingSchema.parse(req.body);
+      const listing = await storage.createListing(input);
+      res.status(201).json(listing);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to create listing" });
+    }
+  });
+
+  app.patch("/api/admin/listings/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const listing = await storage.updateListing(id, req.body);
+      res.json(listing);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to update listing" });
+    }
+  });
+
+  app.delete("/api/admin/listings/:id", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteListing(id);
+      res.status(204).end();
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to delete listing" });
     }
   });
 
