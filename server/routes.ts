@@ -166,12 +166,22 @@ export async function registerRoutes(
 
   // Listings Routes
   app.get("/api/admin/listings", requireAdmin, async (_req, res) => {
-    const listings = await storage.getListings();
-    res.json(listings);
+    try {
+      const listings = await storage.getListings();
+      res.json(listings);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to fetch listings" });
+    }
   });
 
   app.post("/api/admin/listings", requireAdmin, async (req, res) => {
     try {
+      if (!req.body.title) {
+        return res.status(400).json({ message: "Title is required" });
+      }
+      if (req.body.price !== undefined && isNaN(Number(req.body.price))) {
+        return res.status(400).json({ message: "Price must be numeric" });
+      }
       const listing = await storage.createListing(req.body);
       res.status(201).json(listing);
     } catch (err) {
@@ -181,6 +191,9 @@ export async function registerRoutes(
 
   app.put("/api/admin/listings/:id", requireAdmin, async (req, res) => {
     try {
+      if (req.body.price !== undefined && isNaN(Number(req.body.price))) {
+        return res.status(400).json({ message: "Price must be numeric" });
+      }
       const listing = await storage.updateListing(Number(req.params.id), req.body);
       res.json(listing);
     } catch (err) {
@@ -189,8 +202,12 @@ export async function registerRoutes(
   });
 
   app.delete("/api/admin/listings/:id", requireAdmin, async (req, res) => {
-    await storage.deleteListing(Number(req.params.id));
-    res.status(204).send();
+    try {
+      await storage.deleteListing(Number(req.params.id));
+      res.status(204).send();
+    } catch (err) {
+      res.status(500).json({ message: "Failed to delete listing" });
+    }
   });
 
   // Contacts Routes
@@ -215,14 +232,25 @@ export async function registerRoutes(
 
   // Blogs Routes
   app.get("/api/admin/blogs", requireAdmin, async (_req, res) => {
-    const blogsData = await storage.getBlogs();
-    res.json(blogsData);
+    try {
+      const blogsData = await storage.getBlogs();
+      res.json(blogsData);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to fetch blogs" });
+    }
   });
 
   app.post("/api/admin/blogs", requireAdmin, async (req, res) => {
     try {
+      if (!req.body.title) {
+        return res.status(400).json({ message: "Title is required" });
+      }
+      if (!req.body.slug) {
+        return res.status(400).json({ message: "Slug is required" });
+      }
       const existing = await storage.getBlogBySlug(req.body.slug);
       if (existing) return res.status(400).json({ message: "Slug already exists" });
+      
       const blog = await storage.createBlog(req.body);
       res.status(201).json(blog);
     } catch (err) {
@@ -233,9 +261,11 @@ export async function registerRoutes(
   app.put("/api/admin/blogs/:id", requireAdmin, async (req, res) => {
     try {
       const id = Number(req.params.id);
-      const existing = await storage.getBlogBySlug(req.body.slug);
-      if (existing && existing.id !== id) {
-        return res.status(400).json({ message: "Slug already exists" });
+      if (req.body.slug) {
+        const existing = await storage.getBlogBySlug(req.body.slug);
+        if (existing && existing.id !== id) {
+          return res.status(400).json({ message: "Slug already exists" });
+        }
       }
       const blog = await storage.updateBlog(id, req.body);
       res.json(blog);
@@ -245,8 +275,12 @@ export async function registerRoutes(
   });
 
   app.delete("/api/admin/blogs/:id", requireAdmin, async (req, res) => {
-    await storage.deleteBlog(Number(req.params.id));
-    res.status(204).send();
+    try {
+      await storage.deleteBlog(Number(req.params.id));
+      res.status(204).send();
+    } catch (err) {
+      res.status(500).json({ message: "Failed to delete blog" });
+    }
   });
 
   // Leads Routes
