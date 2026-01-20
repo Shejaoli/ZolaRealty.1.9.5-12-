@@ -1,13 +1,19 @@
 import {
-  listings, blogs, leads,
+  listings, blogs, leads, users,
   type Listing, type InsertListing,
   type Blog, type InsertBlog,
-  type Lead, type InsertLead
+  type Lead, type InsertLead,
+  type User, type InsertUser
 } from "@shared/schema";
 import { db } from "./db";
 import { desc, eq } from "drizzle-orm";
 
 export interface IStorage {
+  // Users
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+
   // Listings
   getListings(): Promise<Listing[]>;
   getListing(id: number): Promise<Listing | undefined>;
@@ -31,6 +37,22 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  // Users
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
   // Listings
   async getListings(): Promise<Listing[]> {
     return await db.select().from(listings);
