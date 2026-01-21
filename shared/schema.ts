@@ -59,6 +59,15 @@ export const session = pgTable("session", {
   };
 });
 
+export const auditLogs = pgTable("audit_logs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  action: text("action").notNull(),
+  entityType: text("entity_type").notNull(),
+  entityId: integer("entity_id").notNull(),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
 export const insertListingSchema = createInsertSchema(listings).omit({ id: true, createdAt: true });
 export const insertBlogSchema = createInsertSchema(blogs).omit({ id: true, createdAt: true });
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true });

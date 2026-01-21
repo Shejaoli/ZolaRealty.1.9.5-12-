@@ -3,7 +3,8 @@ import {
   type Listing, type InsertListing,
   type Blog, type InsertBlog,
   type Lead, type InsertLead,
-  type User, type InsertUser
+  type User, type InsertUser,
+  auditLogs, type Blog as BlogType, type Listing as ListingType
 } from "@shared/schema";
 import { db } from "./db";
 import { desc, eq } from "drizzle-orm";
@@ -15,19 +16,19 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
 
   // Listings
-  getApprovedListings(): Promise<Listing[]>;
-  getListings(): Promise<Listing[]>;
-  getListing(id: number): Promise<Listing | undefined>;
-  createListing(listing: InsertListing): Promise<Listing>;
-  updateListing(id: number, listing: Partial<InsertListing>): Promise<Listing>;
+  getApprovedListings(): Promise<ListingType[]>;
+  getListings(): Promise<ListingType[]>;
+  getListing(id: number): Promise<ListingType | undefined>;
+  createListing(listing: InsertListing): Promise<ListingType>;
+  updateListing(id: number, listing: Partial<InsertListing>): Promise<ListingType>;
   deleteListing(id: number): Promise<void>;
 
   // Blogs
-  getApprovedBlogs(): Promise<Blog[]>;
-  getBlogs(): Promise<Blog[]>;
-  getBlogBySlug(slug: string): Promise<Blog | undefined>;
-  createBlog(blog: InsertBlog): Promise<Blog>;
-  updateBlog(id: number, blog: Partial<InsertBlog>): Promise<Blog>;
+  getApprovedBlogs(): Promise<BlogType[]>;
+  getBlogs(): Promise<BlogType[]>;
+  getBlogBySlug(slug: string): Promise<BlogType | undefined>;
+  createBlog(blog: InsertBlog): Promise<BlogType>;
+  updateBlog(id: number, blog: Partial<InsertBlog>): Promise<BlogType>;
   deleteBlog(id: number): Promise<void>;
 
   // Leads
@@ -36,6 +37,10 @@ export interface IStorage {
   getLead(id: number): Promise<Lead | undefined>;
   updateLead(id: number, lead: Partial<InsertLead>): Promise<Lead>;
   deleteLead(id: number): Promise<void>;
+
+  // Audit Logs
+  createAuditLog(log: { userId: number, action: string, entityType: string, entityId: number }): Promise<void>;
+  getAuditLogs(): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -148,6 +153,26 @@ export class DatabaseStorage implements IStorage {
 
   async deleteLead(id: number): Promise<void> {
     await db.delete(leads).where(eq(leads.id, id));
+  }
+
+  // Audit Logs
+  async createAuditLog(log: { userId: number, action: string, entityType: string, entityId: number }): Promise<void> {
+    await db.insert(auditLogs).values(log);
+  }
+
+  async getAuditLogs(): Promise<any[]> {
+    return await db.select({
+      id: auditLogs.id,
+      userId: auditLogs.userId,
+      username: users.username,
+      action: auditLogs.action,
+      entityType: auditLogs.entityType,
+      entityId: auditLogs.entityId,
+      timestamp: auditLogs.timestamp
+    })
+    .from(auditLogs)
+    .leftJoin(users, eq(auditLogs.userId, users.id))
+    .orderBy(desc(auditLogs.timestamp));
   }
 }
 

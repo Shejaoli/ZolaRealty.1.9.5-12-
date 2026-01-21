@@ -153,6 +153,12 @@ export async function registerRoutes(
     try {
       const input = insertListingSchema.parse(req.body);
       const listing = await storage.createListing(input);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "create",
+        entityType: "listing",
+        entityId: listing.id
+      });
       res.status(201).json(listing);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to create listing" });
@@ -163,6 +169,12 @@ export async function registerRoutes(
     try {
       const id = parseInt(req.params.id);
       const listing = await storage.updateListing(id, req.body);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "edit",
+        entityType: "listing",
+        entityId: id
+      });
       res.json(listing);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to update listing" });
@@ -173,6 +185,12 @@ export async function registerRoutes(
     try {
       const id = parseInt(req.params.id);
       const listing = await storage.updateListing(id, { approved: true });
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "approve",
+        entityType: "listing",
+        entityId: id
+      });
       res.json(listing);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to approve listing" });
@@ -183,6 +201,12 @@ export async function registerRoutes(
     try {
       const id = parseInt(req.params.id);
       await storage.deleteListing(id);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "delete",
+        entityType: "listing",
+        entityId: id
+      });
       res.status(204).end();
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to delete listing" });
@@ -203,6 +227,12 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Slug already exists" });
       }
       const post = await storage.createBlog(input);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "create",
+        entityType: "blog",
+        entityId: post.id
+      });
       res.status(201).json(post);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to create blog post" });
@@ -213,6 +243,12 @@ export async function registerRoutes(
     try {
       const id = parseInt(req.params.id);
       const post = await storage.updateBlog(id, req.body);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "edit",
+        entityType: "blog",
+        entityId: id
+      });
       res.json(post);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to update blog post" });
@@ -223,6 +259,12 @@ export async function registerRoutes(
     try {
       const id = parseInt(req.params.id);
       const post = await storage.updateBlog(id, { approved: true });
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "approve",
+        entityType: "blog",
+        entityId: id
+      });
       res.json(post);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to approve blog post" });
@@ -233,10 +275,21 @@ export async function registerRoutes(
     try {
       const id = parseInt(req.params.id);
       await storage.deleteBlog(id);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "delete",
+        entityType: "blog",
+        entityId: id
+      });
       res.status(204).end();
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to delete blog post" });
     }
+  });
+
+  app.get("/api/admin/audit", requireSuper, async (_req, res) => {
+    const logs = await storage.getAuditLogs();
+    res.json(logs);
   });
 
   app.post("/api/admin/users", requireSuper, async (req, res) => {
