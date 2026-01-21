@@ -6,51 +6,6 @@ export function Footer() {
     <footer className="bg-[#001f3f] text-white">
       <div className="container mx-auto px-4 py-16 md:py-24">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-16 lg:gap-24">
-          {/* Brand & About */}
-          <div className="space-y-6">
-            <h3 className="text-3xl font-display font-bold tracking-tight text-[#ffffff]">
-              ZOLA<span className="text-[#f97015]">.</span>
-            </h3>
-            <p className="text-gray-400 leading-relaxed text-sm md:text-base max-w-sm">
-              Rwanda's leading women-owned real estate consultancy. We provide strategic advisory for industrial and commercial investments, bridging the gap between vision and long-term value.
-            </p>
-            <div className="flex items-center space-x-5 pt-4">
-              <a href="https://web.facebook.com/profile.php?id=100063836344871&locale=pt_PT#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
-                <Facebook className="w-5 h-5" />
-              </a>
-              <a href="https://www.instagram.com/zola_real_estate_rwanda/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
-                <Instagram className="w-5 h-5" />
-              </a>
-              <a href="https://www.linkedin.com/in/ndisanze-marine/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <Link href="/login" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110 flex items-center gap-2" title="Admin Login">
-                <Lock className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Core Services */}
-          <div className="space-y-8">
-            <h4 className="text-lg font-bold uppercase tracking-widest text-[#f97015]">Our Expertise</h4>
-            <ul className="space-y-4">
-              <li>
-                <Link href="/blog" className="text-gray-300 hover:text-white transition-colors">Our Blog</Link>
-              </li>
-              {[
-                "Industrial Real Estate",
-                "Commercial Advisory",
-                "Property Management",
-                "Investment Consultancy",
-                "Market Analysis"
-              ].map((service) => (
-                <li key={service} className="flex items-center group cursor-default h-6">
-                  <span className="text-gray-300 group-hover:text-white transition-colors">{service}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           {/* Contact Details */}
           <div className="space-y-8">
             <h4 className="text-lg font-bold uppercase tracking-widest text-[#f97015]">Get In Touch</h4>
@@ -82,6 +37,51 @@ export function Footer() {
                   <a href="mailto:zolarealestateconsultancy@gmail.com" className="text-gray-300 hover:text-white transition-colors break-all">zolarealestateconsultancy@gmail.com</a>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Core Services */}
+          <div className="space-y-8">
+            <h4 className="text-lg font-bold uppercase tracking-widest text-[#f97015]">Our Expertise</h4>
+            <ul className="space-y-4">
+              <li>
+                <Link href="/blog" className="text-gray-300 hover:text-white transition-colors">Our Blog</Link>
+              </li>
+              {[
+                "Industrial Real Estate",
+                "Commercial Advisory",
+                "Property Management",
+                "Investment Consultancy",
+                "Market Analysis"
+              ].map((service) => (
+                <li key={service} className="flex items-center group cursor-default h-6">
+                  <span className="text-gray-300 group-hover:text-white transition-colors">{service}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Brand & About */}
+          <div className="space-y-6">
+            <h3 className="text-3xl font-display font-bold tracking-tight text-[#ffffff]">
+              ZOLA<span className="text-[#f97015]">.</span>
+            </h3>
+            <p className="text-gray-400 leading-relaxed text-sm md:text-base max-w-sm">
+              Rwanda's leading women-owned real estate consultancy. We provide strategic advisory for industrial and commercial investments, bridging the gap between vision and long-term value.
+            </p>
+            <div className="flex items-center space-x-5 pt-4">
+              <a href="https://web.facebook.com/profile.php?id=100063836344871&locale=pt_PT#" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
+                <Facebook className="w-5 h-5" />
+              </a>
+              <a href="https://www.instagram.com/zola_real_estate_rwanda/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
+                <Instagram className="w-5 h-5" />
+              </a>
+              <a href="https://www.linkedin.com/in/ndisanze-marine/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110">
+                <Linkedin className="w-5 h-5" />
+              </a>
+              <Link href="/login" className="text-gray-400 hover:text-[#f97015] transition-all transform hover:scale-110 flex items-center gap-2" title="Admin Login">
+                <Lock className="w-4 h-4" />
+              </Link>
             </div>
           </div>
         </div>
