@@ -103,3 +103,8 @@ export function requireAdmin(req: any, res: any, next: any) {
   if (req.isAuthenticated()) return next();
   res.status(401).json({ message: "Unauthorized" });
 }
+
+export function requireSuper(req: any, res: any, next: any) {
+  if (req.isAuthenticated() && req.user.role === "super") return next();
+  res.status(403).json({ message: "Forbidden: Super Admin access required" });
+}

@@ -15,6 +15,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
 
   // Listings
+  getApprovedListings(): Promise<Listing[]>;
   getListings(): Promise<Listing[]>;
   getListing(id: number): Promise<Listing | undefined>;
   createListing(listing: InsertListing): Promise<Listing>;
@@ -22,6 +23,7 @@ export interface IStorage {
   deleteListing(id: number): Promise<void>;
 
   // Blogs
+  getApprovedBlogs(): Promise<Blog[]>;
   getBlogs(): Promise<Blog[]>;
   getBlogBySlug(slug: string): Promise<Blog | undefined>;
   createBlog(blog: InsertBlog): Promise<Blog>;
@@ -58,6 +60,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(listings);
   }
 
+  async getApprovedListings(): Promise<Listing[]> {
+    return await db.select().from(listings).where(eq(listings.approved, true));
+  }
+
   async getListing(id: number): Promise<Listing | undefined> {
     const [listing] = await db.select().from(listings).where(eq(listings.id, id));
     return listing;
@@ -85,6 +91,10 @@ export class DatabaseStorage implements IStorage {
   // Blogs
   async getBlogs(): Promise<Blog[]> {
     return await db.select().from(blogs);
+  }
+
+  async getApprovedBlogs(): Promise<Blog[]> {
+    return await db.select().from(blogs).where(eq(blogs.approved, true));
   }
 
   async getBlogBySlug(slug: string): Promise<Blog | undefined> {

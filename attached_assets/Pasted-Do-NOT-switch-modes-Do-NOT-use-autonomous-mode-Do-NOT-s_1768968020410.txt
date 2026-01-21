@@ -1,0 +1,198 @@
+Do NOT switch modes.
+Do NOT use autonomous mode.
+Do NOT summarize.
+Do NOT explain.
+MAKE REAL CODE CHANGES.
+
+========================
+CURRENT STEP
+
+ROLE SYSTEM STEP — SUB-ADMIN + APPROVAL FLOW
+
+This step ONLY.
+Do NOT redesign admin UI.
+Do NOT change login system.
+Do NOT change existing CRUD except permissions.
+
+========================
+GOAL
+
+Add two admin roles:
+
+1️⃣ SUPER ADMIN
+
+Can create sub-admins
+
+Can approve/reject listings & blogs
+
+Can delete any content
+
+2️⃣ SUB-ADMIN
+
+Can create and edit listings & blogs
+
+CANNOT delete
+
+CANNOT publish to public
+
+Content must be approved by super admin
+
+========================
+SCOPE (STRICT)
+
+Modify ONLY:
+
+Backend:
+
+users table (role field)
+
+admin creation route
+
+listings + blogs routes (permission + approval)
+
+approval endpoints
+
+Frontend (admin only):
+
+Add “Create Sub-Admin” form
+
+Show status: Pending / Approved
+
+Show Approve/Reject buttons for super admin only
+
+Do NOT modify:
+
+Public website layout
+
+Login page UI
+
+========================
+DATABASE RULES
+
+1️⃣ Users Table
+
+Ensure role field exists:
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'super';
+
+
+Roles allowed: super, sub
+
+========================
+
+2️⃣ Listings & Blogs Tables
+
+Add approval status:
+
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS approved BOOLEAN DEFAULT false;
+ALTER TABLE blogs ADD COLUMN IF NOT EXISTS approved BOOLEAN DEFAULT false;
+
+
+Public site must show ONLY:
+
+WHERE approved = true
+
+========================
+PERMISSION RULES
+SUB-ADMIN
+
+Allowed:
+
+POST listings/blogs
+
+PUT listings/blogs
+
+Blocked:
+
+DELETE any content
+
+APPROVE content
+
+SUPER ADMIN
+
+Allowed:
+
+ALL CRUD
+
+APPROVE / REJECT content
+
+CREATE sub-admins
+
+========================
+REQUIRED BACKEND CHANGES
+
+1️⃣ Middleware
+
+function requireSuper(req,res,next){
+  if(req.session.user.role === "super") return next();
+  return res.status(403).json({message:"forbidden"});
+}
+
+
+2️⃣ Approval Routes
+
+PUT /api/admin/listings/:id/approve
+
+PUT /api/admin/blogs/:id/approve
+
+Set approved = true
+
+3️⃣ Create Sub-Admin
+
+POST /api/admin/users
+
+Only super admin allowed.
+
+Password must be bcrypt hashed.
+
+========================
+ADMIN UI RULES
+
+1️⃣ Create Sub-Admin Form
+
+Fields:
+
+username
+
+password
+
+Role auto = sub
+
+Only visible to super admin.
+
+========================
+
+2️⃣ Approval Controls
+
+For listings & blogs:
+
+If role = super:
+
+Show ApproVE button
+
+Show Reject/Delete
+
+If role = sub:
+
+Hide delete & approve buttons
+
+Show status badge: Pending / Approved
+
+========================
+STOP CONDITIONS
+
+When:
+
+Super admin can create sub-admins
+
+Sub-admins can post but not delete
+
+New content is hidden from public until approved
+
+Super admin can approve content
+
+Permissions enforced on backend (not just UI)
+
+No console or network errors
+
+STOP immediately after this step.

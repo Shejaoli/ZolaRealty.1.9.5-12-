@@ -5,7 +5,9 @@ import { insertLeadSchema, insertListingSchema, insertBlogSchema } from "@shared
 import express from "express";
 import path from "path";
 import fs from "fs/promises";
-import { requireAdmin } from "./auth";
+import { requireAdmin, requireSuper } from "./auth";
+import bcrypt from "bcryptjs";
+import { insertUserSchema } from "@shared/schema";
 import multer from "multer";
 
 const storage_config = multer.diskStorage({
@@ -75,7 +77,7 @@ export async function registerRoutes(
     const page = req.query.page ? Number(req.query.page) : 1;
     const pageSize = 9;
 
-    const allListings = await storage.getListings();
+    const allListings = await storage.getApprovedListings();
     
     let filtered = allListings.filter(l => {
       if (q) {
@@ -109,13 +111,13 @@ export async function registerRoutes(
 
   // Public READ-ONLY API for blogs
   app.get("/api/public/blogs", async (_req, res) => {
-    const posts = await storage.getBlogs();
+    const posts = await storage.getApprovedBlogs();
     res.json(posts);
   });
 
   app.get("/api/public/blogs/:slug", async (req, res) => {
     const post = await storage.getBlogBySlug(req.params.slug);
-    if (!post) return res.status(404).json({ message: "Post not found" });
+    if (!post || !post.approved) return res.status(404).json({ message: "Post not found" });
     res.json(post);
   });
 
@@ -123,7 +125,7 @@ export async function registerRoutes(
     try {
       const id = parseInt(req.params.id);
       const listing = await storage.getListing(id);
-      if (!listing) return res.status(404).json({ message: "Listing not found" });
+      if (!listing || !listing.approved) return res.status(404).json({ message: "Listing not found" });
       res.json(listing);
     } catch (err: any) {
       res.status(400).json({ message: "Invalid listing ID" });
@@ -167,7 +169,17 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/admin/listings/:id", requireAdmin, async (req, res) => {
+  app.put("/api/admin/listings/:id/approve", requireSuper, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const listing = await storage.updateListing(id, { approved: true });
+      res.json(listing);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to approve listing" });
+    }
+  });
+
+  app.delete("/api/admin/listings/:id", requireSuper, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       await storage.deleteListing(id);
@@ -207,13 +219,38 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/admin/blogs/:id", requireAdmin, async (req, res) => {
+  app.put("/api/admin/blogs/:id/approve", requireSuper, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const post = await storage.updateBlog(id, { approved: true });
+      res.json(post);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to approve blog post" });
+    }
+  });
+
+  app.delete("/api/admin/blogs/:id", requireSuper, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       await storage.deleteBlog(id);
       res.status(204).end();
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to delete blog post" });
+    }
+  });
+
+  app.post("/api/admin/users", requireSuper, async (req, res) => {
+    try {
+      const input = insertUserSchema.parse(req.body);
+      const hashedPassword = await bcrypt.hash(req.body.password, 10);
+      const user = await storage.createUser({
+        ...input,
+        passwordHash: hashedPassword,
+        role: "sub"
+      });
+      res.status(201).json({ id: user.id, username: user.username, role: user.role });
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to create user" });
     }
   });
 

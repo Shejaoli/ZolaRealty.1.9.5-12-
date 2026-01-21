@@ -1,4 +1,4 @@
-import { pgTable, text, serial, real, timestamp, integer, jsonb, varchar, index } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, real, timestamp, integer, jsonb, varchar, index, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -6,7 +6,7 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  role: text("role", { enum: ["owner", "editor"] }).notNull(),
+  role: text("role", { enum: ["super", "sub"] }).notNull().default("super"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -25,6 +25,7 @@ export const listings = pgTable("listings", {
   garages: integer("garages"),
   location: text("location"),
   images: text("images").array(),
+  approved: boolean("approved").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -34,6 +35,7 @@ export const blogs = pgTable("blogs", {
   slug: text("slug").notNull().unique(),
   content: text("content"),
   image: text("image"),
+  approved: boolean("approved").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

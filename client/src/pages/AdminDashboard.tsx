@@ -13,7 +13,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertListingSchema, insertBlogSchema, type Listing, type InsertListing, type Blog, type InsertBlog, type User, type Lead } from "@shared/schema";
+import { insertListingSchema, insertBlogSchema, insertUserSchema, type Listing, type InsertListing, type Blog, type InsertBlog, type User, type Lead } from "@shared/schema";
 import { useState, useRef } from "react";
 
 export default function AdminDashboard() {
@@ -23,6 +23,7 @@ export default function AdminDashboard() {
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
   const [isListingDialogOpen, setIsListingDialogOpen] = useState(false);
   const [isBlogDialogOpen, setIsBlogDialogOpen] = useState(false);
+  const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
   const listingFileRef = useRef<HTMLInputElement>(null);
   const blogFileRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -161,6 +162,40 @@ export default function AdminDashboard() {
     },
   });
 
+  const createUserMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest("POST", "/api/admin/users", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Sub-admin created successfully" });
+      setIsUserDialogOpen(false);
+      userForm.reset();
+    },
+  });
+
+  const approveListingMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("PUT", `/api/admin/listings/${id}/approve`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/listings"] });
+      toast({ title: "Success", description: "Listing approved" });
+    },
+  });
+
+  const approveBlogMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("PUT", `/api/admin/blogs/${id}/approve`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blogs"] });
+      toast({ title: "Success", description: "Blog post approved" });
+    },
+  });
+
   const listingForm = useForm<InsertListing>({
     resolver: zodResolver(insertListingSchema),
     defaultValues: {
@@ -186,6 +221,14 @@ export default function AdminDashboard() {
       slug: "",
       content: "",
       image: "",
+    },
+  });
+
+  const userForm = useForm({
+    resolver: zodResolver(insertUserSchema),
+    defaultValues: {
+      username: "",
+      password: "",
     },
   });
 
@@ -269,7 +312,56 @@ export default function AdminDashboard() {
           <h1 className="text-xl font-bold text-primary">Admin Dashboard</h1>
         </div>
         <div className="flex items-center gap-4">
-          <span className="text-sm text-gray-600">Logged in as {user?.username}</span>
+          <span className="text-sm text-gray-600">Logged in as {user?.username} ({user?.role})</span>
+          {user?.role === "super" && (
+            <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" className="flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Create Sub-Admin
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Create Sub-Admin</DialogTitle>
+                </DialogHeader>
+                <Form {...userForm}>
+                  <form onSubmit={userForm.handleSubmit((data) => createUserMutation.mutate(data))} className="space-y-4">
+                    <FormField
+                      control={userForm.control}
+                      name="username"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Username</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={userForm.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Password</FormLabel>
+                          <FormControl>
+                            <Input type="password" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button type="submit" className="w-full" disabled={createUserMutation.isPending}>
+                      {createUserMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      Create Sub-Admin
+                    </Button>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
+          )}
           <Button variant="outline" size="sm" onClick={handleLogout} className="flex items-center gap-2">
             <LogOut className="h-4 w-4" />
             Logout
