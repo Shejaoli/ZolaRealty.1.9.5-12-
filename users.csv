@@ -1,0 +1,2 @@
+id,username,password_hash,role,created_at
+1,admin,$2b$10$UhUIF1Ley6qd6sJ9q6trl.3RNS5tLiu1Y4XYnoeAgZifhGGFxrddG,owner,2026-01-20 06:33:16.135624
