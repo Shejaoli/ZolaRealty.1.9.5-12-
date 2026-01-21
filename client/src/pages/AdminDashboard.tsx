@@ -751,17 +751,33 @@ export default function AdminDashboard() {
                         <td className="p-3 text-sm text-gray-600">{listing.category}</td>
                         <td className="p-3 text-sm text-gray-600 capitalize">{listing.offerType}</td>
                         <td className="p-3 text-right">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-3">
+                            <div className={`px-2 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider ${listing.approved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                              {listing.approved ? 'Approved' : 'Pending'}
+                            </div>
+                            {user?.role === "super" && !listing.approved && (
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="h-8 text-xs"
+                                onClick={() => approveListingMutation.mutate(listing.id)}
+                                disabled={approveListingMutation.isPending}
+                              >
+                                Approve
+                              </Button>
+                            )}
                             <Button variant="ghost" size="icon" onClick={() => handleEditListing(listing)}>
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => {
-                              if (confirm("Are you sure you want to delete this listing?")) {
-                                deleteListingMutation.mutate(listing.id);
-                              }
-                            }} className="text-destructive hover:text-destructive">
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            {user?.role === "super" && (
+                              <Button variant="ghost" size="icon" onClick={() => {
+                                if (confirm("Are you sure you want to delete this listing?")) {
+                                  deleteListingMutation.mutate(listing.id);
+                                }
+                              }} className="text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -943,17 +959,33 @@ export default function AdminDashboard() {
                         <td className="p-3 text-sm font-medium">{blog.title}</td>
                         <td className="p-3 text-sm text-gray-500">{blog.slug}</td>
                         <td className="p-3 text-right">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-3">
+                            <div className={`px-2 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider ${blog.approved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                              {blog.approved ? 'Approved' : 'Pending'}
+                            </div>
+                            {user?.role === "super" && !blog.approved && (
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="h-8 text-xs"
+                                onClick={() => approveBlogMutation.mutate(blog.id)}
+                                disabled={approveBlogMutation.isPending}
+                              >
+                                Approve
+                              </Button>
+                            )}
                             <Button variant="ghost" size="icon" onClick={() => handleEditBlog(blog)}>
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => {
-                              if (confirm("Are you sure you want to delete this blog post?")) {
-                                deleteBlogMutation.mutate(blog.id);
-                              }
-                            }} className="text-destructive hover:text-destructive">
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            {user?.role === "super" && (
+                              <Button variant="ghost" size="icon" onClick={() => {
+                                if (confirm("Are you sure you want to delete this blog post?")) {
+                                  deleteBlogMutation.mutate(blog.id);
+                                }
+                              }} className="text-destructive hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -1003,6 +1035,11 @@ export default function AdminDashboard() {
                         <td className="p-3 text-sm text-gray-500">{lead.phone || 'N/A'}</td>
                         <td className="p-3 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            {user?.role === "super" && (
+                              <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => deleteLeadMutation.mutate(lead.id)}>
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            )}
                             <Dialog>
                               <DialogTrigger asChild>
                                 <Button variant="ghost" size="icon">
