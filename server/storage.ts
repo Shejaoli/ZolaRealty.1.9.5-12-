@@ -1,9 +1,10 @@
 import {
-  listings, blogs, leads, users, notifications,
+  listings, blogs, leads, users, notifications, contentVersions,
   type Listing, type InsertListing,
   type Blog, type InsertBlog,
   type Lead, type InsertLead,
   type User, type InsertUser,
+  type ContentVersion,
   auditLogs, type Blog as BlogType, type Listing as ListingType
 } from "@shared/schema";
 import { db } from "./db";
@@ -55,6 +56,11 @@ export interface IStorage {
   createNotification(notif: { message: string, entityType: string, entityId: number }): Promise<void>;
   getNotifications(): Promise<any[]>;
   markNotificationRead(id: number): Promise<void>;
+
+  // Content Versions
+  createVersion(entityType: string, entityId: number, data: any, editedBy: number): Promise<void>;
+  getVersions(entityType: string, entityId: number): Promise<ContentVersion[]>;
+  getVersion(id: number): Promise<ContentVersion | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -254,6 +260,37 @@ export class DatabaseStorage implements IStorage {
     await db.update(notifications)
       .set({ isRead: true })
       .where(eq(notifications.id, id));
+  }
+
+  // Content Versions
+  async createVersion(entityType: string, entityId: number, data: any, editedBy: number): Promise<void> {
+    await db.insert(contentVersions).values({
+      entityType,
+      entityId,
+      data,
+      editedBy
+    });
+  }
+
+  async getVersions(entityType: string, entityId: number): Promise<ContentVersion[]> {
+    return await db.select({
+      id: contentVersions.id,
+      entityType: contentVersions.entityType,
+      entityId: contentVersions.entityId,
+      data: contentVersions.data,
+      editedBy: contentVersions.editedBy,
+      createdAt: contentVersions.createdAt,
+      username: users.username
+    })
+    .from(contentVersions)
+    .leftJoin(users, eq(contentVersions.editedBy, users.id))
+    .where(and(eq(contentVersions.entityType, entityType), eq(contentVersions.entityId, entityId)))
+    .orderBy(desc(contentVersions.createdAt)) as any;
+  }
+
+  async getVersion(id: number): Promise<ContentVersion | undefined> {
+    const [version] = await db.select().from(contentVersions).where(eq(contentVersions.id, id));
+    return version;
   }
 }
 

@@ -79,6 +79,17 @@ export const notifications = pgTable("notifications", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const contentVersions = pgTable("content_versions", {
+  id: serial("id").primaryKey(),
+  entityType: text("entity_type").notNull(),
+  entityId: integer("entity_id").notNull(),
+  data: jsonb("data").notNull(),
+  editedBy: integer("edited_by"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type ContentVersion = typeof contentVersions.$inferSelect;
+
 export const insertListingSchema = createInsertSchema(listings).omit({ id: true, createdAt: true });
 export const insertBlogSchema = createInsertSchema(blogs).omit({ id: true, createdAt: true });
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true });

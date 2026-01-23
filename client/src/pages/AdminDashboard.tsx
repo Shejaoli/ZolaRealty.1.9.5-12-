@@ -8,12 +8,13 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2, Upload, X, History, Bell, Check, Archive } from "lucide-react";
+import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2, Upload, X, History, Bell, Check, Archive, RotateCcw } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertListingSchema, insertBlogSchema, insertUserSchema, type Listing, type InsertListing, type Blog, type InsertBlog, type User, type Lead } from "@shared/schema";
+import { insertListingSchema, insertBlogSchema, insertUserSchema, type Listing, type InsertListing, type Blog, type InsertBlog, type User, type Lead, type ContentVersion } from "@shared/schema";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useState, useRef } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +32,9 @@ export default function AdminDashboard() {
   const blogFileRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [listingImages, setListingImages] = useState<string[]>([]);
+  const [historyDialogOpen, setHistoryDialogOpen] = useState(false);
+  const [historyType, setHistoryType] = useState<"listing" | "blog">("listing");
+  const [historyEntityId, setHistoryEntityId] = useState<number | null>(null);
 
   const { data: user, isLoading: userLoading } = useQuery<User>({
     queryKey: ["/api/admin/me"],
@@ -60,6 +64,37 @@ export default function AdminDashboard() {
   const { data: notifications, isLoading: notificationsLoading } = useQuery<any[]>({
     queryKey: ["/api/admin/notifications"],
     enabled: !!user && user.role === "super",
+  });
+
+  const { data: versions, isLoading: versionsLoading } = useQuery<(ContentVersion & { username?: string })[]>({
+    queryKey: ["/api/admin/versions", historyType, historyEntityId],
+    enabled: historyDialogOpen && historyEntityId !== null,
+  });
+
+  const rollbackListingMutation = useMutation({
+    mutationFn: async ({ id, versionId }: { id: number; versionId: number }) => {
+      const res = await apiRequest("POST", `/api/admin/listings/${id}/rollback/${versionId}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/listings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/versions"] });
+      toast({ title: "Success", description: "Listing restored to previous version" });
+      setHistoryDialogOpen(false);
+    },
+  });
+
+  const rollbackBlogMutation = useMutation({
+    mutationFn: async ({ id, versionId }: { id: number; versionId: number }) => {
+      const res = await apiRequest("POST", `/api/admin/blogs/${id}/rollback/${versionId}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blogs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/versions"] });
+      toast({ title: "Success", description: "Blog restored to previous version" });
+      setHistoryDialogOpen(false);
+    },
   });
 
   const markReadMutation = useMutation({
@@ -294,6 +329,12 @@ export default function AdminDashboard() {
       image: blog.image || "",
     });
     setIsBlogDialogOpen(true);
+  }
+
+  function openHistory(type: "listing" | "blog", id: number) {
+    setHistoryType(type);
+    setHistoryEntityId(id);
+    setHistoryDialogOpen(true);
   }
 
   function onListingSubmit(data: InsertListing) {
@@ -845,18 +886,19 @@ export default function AdminDashboard() {
                                 Approve
                               </Button>
                             )}
+                            <Button variant="ghost" size="icon" onClick={() => openHistory("listing", listing.id)} data-testid={`button-history-listing-${listing.id}`}>
+                              <History className="h-4 w-4" />
+                            </Button>
                             <Button variant="ghost" size="icon" onClick={() => handleEditListing(listing)}>
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            {user?.role === "super" && (
-                              <Button variant="ghost" size="icon" onClick={() => {
-                                if (confirm("Are you sure you want to delete this listing?")) {
-                                  deleteListingMutation.mutate(listing.id);
-                                }
-                              }} className="text-destructive hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            )}
+                            <Button variant="ghost" size="icon" onClick={() => {
+                              if (confirm("Are you sure you want to delete this listing?")) {
+                                deleteListingMutation.mutate(listing.id);
+                              }
+                            }} className="text-destructive hover:text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
                           </div>
                         </td>
                       </tr>
@@ -1053,18 +1095,19 @@ export default function AdminDashboard() {
                                 Approve
                               </Button>
                             )}
+                            <Button variant="ghost" size="icon" onClick={() => openHistory("blog", blog.id)} data-testid={`button-history-blog-${blog.id}`}>
+                              <History className="h-4 w-4" />
+                            </Button>
                             <Button variant="ghost" size="icon" onClick={() => handleEditBlog(blog)}>
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            {user?.role === "super" && (
-                              <Button variant="ghost" size="icon" onClick={() => {
-                                if (confirm("Are you sure you want to delete this blog post?")) {
-                                  deleteBlogMutation.mutate(blog.id);
-                                }
-                              }} className="text-destructive hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            )}
+                            <Button variant="ghost" size="icon" onClick={() => {
+                              if (confirm("Are you sure you want to delete this blog post?")) {
+                                deleteBlogMutation.mutate(blog.id);
+                              }
+                            }} className="text-destructive hover:text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
                           </div>
                         </td>
                       </tr>
@@ -1223,6 +1266,73 @@ export default function AdminDashboard() {
           </TabsContent>
         </Tabs>
       </main>
+
+      <Dialog open={historyDialogOpen} onOpenChange={setHistoryDialogOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <History className="h-5 w-5" />
+              Version History
+            </DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="max-h-[400px]">
+            {versionsLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              </div>
+            ) : versions?.length === 0 ? (
+              <p className="text-center text-gray-500 py-8">No previous versions found</p>
+            ) : (
+              <div className="space-y-3">
+                {versions?.map((version) => {
+                  const data = version.data as any;
+                  return (
+                    <Card key={version.id} className="border" data-testid={`card-version-${version.id}`}>
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium text-sm">{data.title}</p>
+                            <p className="text-xs text-gray-500">
+                              Edited by {version.username || 'Unknown'} on {new Date(version.createdAt!).toLocaleString()}
+                            </p>
+                            {data.approved !== undefined && (
+                              <Badge variant={data.approved ? "default" : "secondary"} className="mt-1 text-[10px]">
+                                {data.approved ? 'Was Approved' : 'Was Pending'}
+                              </Badge>
+                            )}
+                          </div>
+                          {user?.role === "super" && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                if (historyType === "listing" && historyEntityId) {
+                                  rollbackListingMutation.mutate({ id: historyEntityId, versionId: version.id });
+                                } else if (historyType === "blog" && historyEntityId) {
+                                  rollbackBlogMutation.mutate({ id: historyEntityId, versionId: version.id });
+                                }
+                              }}
+                              disabled={rollbackListingMutation.isPending || rollbackBlogMutation.isPending}
+                              data-testid={`button-restore-version-${version.id}`}
+                            >
+                              {(rollbackListingMutation.isPending || rollbackBlogMutation.isPending) ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <RotateCcw className="h-4 w-4 mr-1" />
+                              )}
+                              Restore
+                            </Button>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -187,6 +187,10 @@ export async function registerRoutes(
   app.patch("/api/admin/listings/:id", requireAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      const oldListing = await storage.getListing(id);
+      if (oldListing) {
+        await storage.createVersion("listing", id, oldListing, (req.user as any).id);
+      }
       const listing = await storage.updateListing(id, req.body);
       await storage.createAuditLog({
         userId: (req.user as any).id,
@@ -326,6 +330,10 @@ export async function registerRoutes(
   app.patch("/api/admin/blogs/:id", requireAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      const oldBlog = await storage.getBlog(id);
+      if (oldBlog) {
+        await storage.createVersion("blog", id, oldBlog, (req.user as any).id);
+      }
       const post = await storage.updateBlog(id, req.body);
       await storage.createAuditLog({
         userId: (req.user as any).id,
@@ -450,6 +458,72 @@ export async function registerRoutes(
       res.status(201).json({ id: user.id, username: user.username, role: user.role });
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to create user" });
+    }
+  });
+
+  // Content Versions
+  app.get("/api/admin/versions/:type/:id", requireAdmin, async (req, res) => {
+    try {
+      const entityType = req.params.type;
+      const entityId = parseInt(req.params.id);
+      const versions = await storage.getVersions(entityType, entityId);
+      res.json(versions);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to get versions" });
+    }
+  });
+
+  app.post("/api/admin/listings/:id/rollback/:versionId", requireSuper, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const versionId = parseInt(req.params.versionId);
+      const version = await storage.getVersion(versionId);
+      if (!version || version.entityType !== "listing" || version.entityId !== id) {
+        return res.status(404).json({ message: "Version not found" });
+      }
+      const oldListing = await storage.getListing(id);
+      if (oldListing) {
+        await storage.createVersion("listing", id, oldListing, (req.user as any).id);
+      }
+      const data = version.data as any;
+      const { id: _id, createdAt: _createdAt, ...updateData } = data;
+      const listing = await storage.updateListing(id, updateData);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "rollback",
+        entityType: "listing",
+        entityId: id
+      });
+      res.json(listing);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to rollback listing" });
+    }
+  });
+
+  app.post("/api/admin/blogs/:id/rollback/:versionId", requireSuper, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const versionId = parseInt(req.params.versionId);
+      const version = await storage.getVersion(versionId);
+      if (!version || version.entityType !== "blog" || version.entityId !== id) {
+        return res.status(404).json({ message: "Version not found" });
+      }
+      const oldBlog = await storage.getBlog(id);
+      if (oldBlog) {
+        await storage.createVersion("blog", id, oldBlog, (req.user as any).id);
+      }
+      const data = version.data as any;
+      const { id: _id, createdAt: _createdAt, ...updateData } = data;
+      const blog = await storage.updateBlog(id, updateData);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "rollback",
+        entityType: "blog",
+        entityId: id
+      });
+      res.json(blog);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to rollback blog" });
     }
   });
 
