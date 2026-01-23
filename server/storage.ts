@@ -61,6 +61,12 @@ export interface IStorage {
   createVersion(entityType: string, entityId: number, data: any, editedBy: number): Promise<void>;
   getVersions(entityType: string, entityId: number): Promise<ContentVersion[]>;
   getVersion(id: number): Promise<ContentVersion | undefined>;
+
+  // Media
+  getMedia(entityType: string, entityId: number): Promise<Media[]>;
+  createMedia(media: Omit<Media, "id" | "createdAt" | "deleted">): Promise<Media>;
+  deleteMedia(id: number): Promise<void>;
+  updateMediaOrder(id: number, sortOrder: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -291,6 +297,31 @@ export class DatabaseStorage implements IStorage {
   async getVersion(id: number): Promise<ContentVersion | undefined> {
     const [version] = await db.select().from(contentVersions).where(eq(contentVersions.id, id));
     return version;
+  }
+
+  // Media
+  async getMedia(entityType: string, entityId: number): Promise<Media[]> {
+    return await db.select()
+      .from(media)
+      .where(and(
+        eq(media.entityType, entityType),
+        eq(media.entityId, entityId),
+        eq(media.deleted, false)
+      ))
+      .orderBy(media.sortOrder);
+  }
+
+  async createMedia(insertMedia: Omit<Media, "id" | "createdAt" | "deleted">): Promise<Media> {
+    const [item] = await db.insert(media).values(insertMedia).returning();
+    return item;
+  }
+
+  async deleteMedia(id: number): Promise<void> {
+    await db.update(media).set({ deleted: true }).where(eq(media.id, id));
+  }
+
+  async updateMediaOrder(id: number, sortOrder: number): Promise<void> {
+    await db.update(media).set({ sortOrder }).where(eq(media.id, id));
   }
 }
 

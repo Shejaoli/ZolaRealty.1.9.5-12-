@@ -13,7 +13,9 @@ import { sendAdminAlert } from "./email";
 
 const storage_config = multer.diskStorage({
   destination: async (req, file, cb) => {
-    const uploadDir = path.join("uploads", "original");
+    const { entityType } = req.body;
+    const subDir = entityType === "listing" ? "listings" : entityType === "blog" ? "blogs" : "";
+    const uploadDir = path.join("uploads", subDir);
     try {
       await fs.mkdir(uploadDir, { recursive: true });
       cb(null, uploadDir);
@@ -22,52 +24,76 @@ const storage_config = multer.diskStorage({
     }
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1E9);
-    cb(null, uniqueSuffix + path.extname(file.originalname));
+    cb(null, file.originalname);
   }
 });
 
-const upload = multer({ storage: storage_config });
+const upload = multer({ 
+  storage: storage_config,
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only images are allowed"));
+    }
+  },
+  limits: { fileSize: 5 * 1024 * 1024 }
+});
 
 export async function registerRoutes(
   app: Express
 ): Promise<Server> {
-  // Serve uploads statically with fallback logic
-  const serveWithFallback = (dir?: string) => {
-    return async (req: express.Request, res: express.Response, next: express.NextFunction) => {
-      const fileName = req.params.filename;
-      const filePath = dir ? path.join("uploads", dir, fileName) : path.join("uploads", fileName);
-      
-      try {
-        await fs.access(filePath);
-        res.sendFile(path.resolve(filePath));
-      } catch {
-        if (dir) {
-          // Fallback to original
-          const originalPath = path.join("uploads", fileName);
-          try {
-            await fs.access(originalPath);
-            res.sendFile(path.resolve(originalPath));
-          } catch {
-            next();
-          }
-        } else {
-          next();
-        }
-      }
-    };
-  };
-
-  app.get("/uploads/large/:filename", serveWithFallback("large"));
-  app.get("/uploads/thumb/:filename", serveWithFallback("thumb"));
-  app.get("/uploads/original/:filename", serveWithFallback("original"));
+  // Serve uploads statically
   app.use("/uploads", express.static("uploads"));
 
-  // Upload endpoint
-  app.post("/api/admin/upload", requireAdmin, upload.single("image"), (req, res) => {
+  // Media Admin Routes
+  app.post("/api/admin/upload", requireAdmin, upload.single("image"), async (req, res) => {
     if (!req.file) return res.status(400).json({ message: "No file uploaded" });
-    const url = `/uploads/original/${req.file.filename}`;
-    res.json({ url });
+    
+    const { entityType, entityId } = req.body;
+    if (!entityType) return res.status(400).json({ message: "entityType is required" });
+
+    const filePath = `/uploads/${req.file.filename}`;
+    
+    try {
+      const mediaItem = await storage.createMedia({
+        entityType,
+        entityId: entityId ? parseInt(entityId) : null,
+        filePath,
+        sortOrder: 0,
+        uploadedBy: (req.user as any).id
+      });
+      res.json(mediaItem);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.get("/api/admin/media/:type/:id", requireAdmin, async (req, res) => {
+    try {
+      const items = await storage.getMedia(req.params.type, parseInt(req.params.id));
+      res.json(items);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.delete("/api/admin/media/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteMedia(parseInt(req.params.id));
+      res.status(204).end();
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.patch("/api/admin/media/:id/order", requireAdmin, async (req, res) => {
+    try {
+      await storage.updateMediaOrder(parseInt(req.params.id), req.body.sortOrder);
+      res.status(204).end();
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
   });
 
   // Public READ-ONLY API for listings
