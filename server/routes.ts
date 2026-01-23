@@ -503,7 +503,7 @@ export async function registerRoutes(
       const user = await storage.createUser({
         username,
         password: hashedPassword,
-        role: "subadmin"
+        role: "sub"
       });
 
       res.status(201).json({ 
