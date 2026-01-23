@@ -487,6 +487,35 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/admin/create-subadmin", requireSuper, async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+      }
+
+      const existingUser = await storage.getUserByUsername(username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const user = await storage.createUser({
+        username,
+        password: hashedPassword,
+        role: "subadmin"
+      });
+
+      res.status(201).json({ 
+        id: user.id, 
+        username: user.username, 
+        role: user.role 
+      });
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to create sub-admin" });
+    }
+  });
+
   // Content Versions
   app.get("/api/admin/versions/:type/:id", requireAdmin, async (req, res) => {
     try {

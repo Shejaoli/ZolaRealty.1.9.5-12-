@@ -221,7 +221,7 @@ export default function AdminDashboard() {
 
   const createUserMutation = useMutation({
     mutationFn: async (data: any) => {
-      const res = await apiRequest("POST", "/api/admin/users", data);
+      const res = await apiRequest("POST", "/api/admin/create-subadmin", data);
       return res.json();
     },
     onSuccess: () => {
@@ -229,6 +229,13 @@ export default function AdminDashboard() {
       setIsUserDialogOpen(false);
       userForm.reset();
     },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to create sub-admin",
+        variant: "destructive" 
+      });
+    }
   });
 
   const approveListingMutation = useMutation({
