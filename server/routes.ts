@@ -502,7 +502,7 @@ export async function registerRoutes(
       const hashedPassword = await bcrypt.hash(password, 10);
       const user = await storage.createUser({
         username,
-        password: hashedPassword,
+        passwordHash: hashedPassword,
         role: "sub"
       });
 
