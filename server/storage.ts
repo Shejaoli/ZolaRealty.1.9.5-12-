@@ -1,5 +1,5 @@
 import {
-  listings, blogs, leads, users,
+  listings, blogs, leads, users, notifications,
   type Listing, type InsertListing,
   type Blog, type InsertBlog,
   type Lead, type InsertLead,
