@@ -7,7 +7,7 @@ import {
   auditLogs, type Blog as BlogType, type Listing as ListingType
 } from "@shared/schema";
 import { db } from "./db";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, and } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -19,20 +19,26 @@ export interface IStorage {
   getApprovedListings(): Promise<ListingType[]>;
   getPendingListings(): Promise<ListingType[]>;
   getListings(): Promise<ListingType[]>;
+  getDeletedListings(): Promise<ListingType[]>;
   getListing(id: number): Promise<ListingType | undefined>;
   createListing(listing: InsertListing): Promise<ListingType>;
   updateListing(id: number, listing: Partial<InsertListing>): Promise<ListingType>;
-  deleteListing(id: number): Promise<void>;
+  softDeleteListing(id: number): Promise<void>;
+  restoreListing(id: number): Promise<ListingType>;
+  permanentDeleteListing(id: number): Promise<void>;
 
   // Blogs
   getApprovedBlogs(): Promise<BlogType[]>;
   getPendingBlogs(): Promise<BlogType[]>;
   getBlogs(): Promise<BlogType[]>;
+  getDeletedBlogs(): Promise<BlogType[]>;
   getBlogBySlug(slug: string): Promise<BlogType | undefined>;
   getBlog(id: number): Promise<BlogType | undefined>;
   createBlog(blog: InsertBlog): Promise<BlogType>;
   updateBlog(id: number, blog: Partial<InsertBlog>): Promise<BlogType>;
-  deleteBlog(id: number): Promise<void>;
+  softDeleteBlog(id: number): Promise<void>;
+  restoreBlog(id: number): Promise<BlogType>;
+  permanentDeleteBlog(id: number): Promise<void>;
 
   // Leads
   createLead(lead: InsertLead): Promise<Lead>;
@@ -70,15 +76,19 @@ export class DatabaseStorage implements IStorage {
 
   // Listings
   async getListings(): Promise<Listing[]> {
-    return await db.select().from(listings);
+    return await db.select().from(listings).where(eq(listings.deleted, false));
   }
 
   async getApprovedListings(): Promise<Listing[]> {
-    return await db.select().from(listings).where(eq(listings.approved, true));
+    return await db.select().from(listings).where(and(eq(listings.approved, true), eq(listings.deleted, false)));
   }
 
   async getPendingListings(): Promise<Listing[]> {
-    return await db.select().from(listings).where(eq(listings.approved, false));
+    return await db.select().from(listings).where(and(eq(listings.approved, false), eq(listings.deleted, false)));
+  }
+
+  async getDeletedListings(): Promise<Listing[]> {
+    return await db.select().from(listings).where(eq(listings.deleted, true));
   }
 
   async getListing(id: number): Promise<Listing | undefined> {
@@ -101,25 +111,43 @@ export class DatabaseStorage implements IStorage {
     return listing;
   }
 
-  async deleteListing(id: number): Promise<void> {
+  async softDeleteListing(id: number): Promise<void> {
+    await db.update(listings).set({ deleted: true }).where(eq(listings.id, id));
+  }
+
+  async restoreListing(id: number): Promise<Listing> {
+    const [listing] = await db
+      .update(listings)
+      .set({ deleted: false })
+      .where(eq(listings.id, id))
+      .returning();
+    if (!listing) throw new Error("Listing not found");
+    return listing;
+  }
+
+  async permanentDeleteListing(id: number): Promise<void> {
     await db.delete(listings).where(eq(listings.id, id));
   }
 
   // Blogs
   async getBlogs(): Promise<Blog[]> {
-    return await db.select().from(blogs);
+    return await db.select().from(blogs).where(eq(blogs.deleted, false));
   }
 
   async getApprovedBlogs(): Promise<Blog[]> {
-    return await db.select().from(blogs).where(eq(blogs.approved, true));
+    return await db.select().from(blogs).where(and(eq(blogs.approved, true), eq(blogs.deleted, false)));
   }
 
   async getPendingBlogs(): Promise<Blog[]> {
-    return await db.select().from(blogs).where(eq(blogs.approved, false));
+    return await db.select().from(blogs).where(and(eq(blogs.approved, false), eq(blogs.deleted, false)));
+  }
+
+  async getDeletedBlogs(): Promise<Blog[]> {
+    return await db.select().from(blogs).where(eq(blogs.deleted, true));
   }
 
   async getBlogBySlug(slug: string): Promise<Blog | undefined> {
-    const [blog] = await db.select().from(blogs).where(eq(blogs.slug, slug));
+    const [blog] = await db.select().from(blogs).where(and(eq(blogs.slug, slug), eq(blogs.deleted, false)));
     return blog;
   }
 
@@ -143,7 +171,21 @@ export class DatabaseStorage implements IStorage {
     return blog;
   }
 
-  async deleteBlog(id: number): Promise<void> {
+  async softDeleteBlog(id: number): Promise<void> {
+    await db.update(blogs).set({ deleted: true }).where(eq(blogs.id, id));
+  }
+
+  async restoreBlog(id: number): Promise<Blog> {
+    const [blog] = await db
+      .update(blogs)
+      .set({ deleted: false })
+      .where(eq(blogs.id, id))
+      .returning();
+    if (!blog) throw new Error("Blog not found");
+    return blog;
+  }
+
+  async permanentDeleteBlog(id: number): Promise<void> {
     await db.delete(blogs).where(eq(blogs.id, id));
   }
 

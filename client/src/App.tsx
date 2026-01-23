@@ -15,6 +15,7 @@ import BlogDetail from "@/pages/BlogDetail";
 import AdminLogin from "@/pages/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminModeration from "@/pages/AdminModeration";
+import AdminTrash from "@/pages/AdminTrash";
 
 function Router() {
   return (
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route path="/admin/moderation" component={AdminModeration} />
+      <Route path="/admin/trash" component={AdminTrash} />
       <Route path="/listings" component={Listings} />
       <Route path="/listings/:id" component={ListingDetail} />
       <Route path="/blog" component={BlogPage} />

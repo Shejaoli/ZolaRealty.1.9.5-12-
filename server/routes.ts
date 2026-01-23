@@ -118,7 +118,7 @@ export async function registerRoutes(
 
   app.get("/api/public/blogs/:slug", async (req, res) => {
     const post = await storage.getBlogBySlug(req.params.slug);
-    if (!post || !post.approved) return res.status(404).json({ message: "Post not found" });
+    if (!post || !post.approved || post.deleted) return res.status(404).json({ message: "Post not found" });
     res.json(post);
   });
 
@@ -126,7 +126,7 @@ export async function registerRoutes(
     try {
       const id = parseInt(req.params.id);
       const listing = await storage.getListing(id);
-      if (!listing || !listing.approved) return res.status(404).json({ message: "Listing not found" });
+      if (!listing || !listing.approved || listing.deleted) return res.status(404).json({ message: "Listing not found" });
       res.json(listing);
     } catch (err: any) {
       res.status(400).json({ message: "Invalid listing ID" });
@@ -231,19 +231,57 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/admin/listings/:id", requireSuper, async (req, res) => {
+  app.delete("/api/admin/listings/:id", requireAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      await storage.deleteListing(id);
+      await storage.softDeleteListing(id);
       await storage.createAuditLog({
         userId: (req.user as any).id,
-        action: "delete",
+        action: "soft_delete",
         entityType: "listing",
         entityId: id
       });
       res.status(204).end();
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to delete listing" });
+    }
+  });
+
+  app.get("/api/admin/trash", requireAdmin, async (_req, res) => {
+    const listings = await storage.getDeletedListings();
+    const blogs = await storage.getDeletedBlogs();
+    res.json({ listings, blogs });
+  });
+
+  app.put("/api/admin/listings/:id/restore", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const listing = await storage.restoreListing(id);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "restore",
+        entityType: "listing",
+        entityId: id
+      });
+      res.json(listing);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to restore listing" });
+    }
+  });
+
+  app.delete("/api/admin/listings/:id/permanent", requireSuper, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.permanentDeleteListing(id);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "permanent_delete",
+        entityType: "listing",
+        entityId: id
+      });
+      res.status(204).end();
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to permanently delete listing" });
     }
   });
 
@@ -332,19 +370,51 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/admin/blogs/:id", requireSuper, async (req, res) => {
+  app.delete("/api/admin/blogs/:id", requireAdmin, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      await storage.deleteBlog(id);
+      await storage.softDeleteBlog(id);
       await storage.createAuditLog({
         userId: (req.user as any).id,
-        action: "delete",
+        action: "soft_delete",
         entityType: "blog",
         entityId: id
       });
       res.status(204).end();
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to delete blog post" });
+    }
+  });
+
+  app.put("/api/admin/blogs/:id/restore", requireAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const blog = await storage.restoreBlog(id);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "restore",
+        entityType: "blog",
+        entityId: id
+      });
+      res.json(blog);
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to restore blog post" });
+    }
+  });
+
+  app.delete("/api/admin/blogs/:id/permanent", requireSuper, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.permanentDeleteBlog(id);
+      await storage.createAuditLog({
+        userId: (req.user as any).id,
+        action: "permanent_delete",
+        entityType: "blog",
+        entityId: id
+      });
+      res.status(204).end();
+    } catch (err: any) {
+      res.status(400).json({ message: err.message || "Failed to permanently delete blog post" });
     }
   });
 

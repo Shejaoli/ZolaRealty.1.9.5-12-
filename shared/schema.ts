@@ -26,6 +26,7 @@ export const listings = pgTable("listings", {
   location: text("location"),
   images: text("images").array(),
   approved: boolean("approved").default(false),
+  deleted: boolean("deleted").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -36,6 +37,7 @@ export const blogs = pgTable("blogs", {
   content: text("content"),
   image: text("image"),
   approved: boolean("approved").default(false),
+  deleted: boolean("deleted").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
