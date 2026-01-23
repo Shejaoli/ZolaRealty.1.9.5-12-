@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupAuth } from "./auth";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { seed } from "./seed";
 
 const app = express();
 const httpServer = createServer(app);
@@ -50,6 +51,7 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  await seed();
   setupAuth(app);
   await registerRoutes(app);
 

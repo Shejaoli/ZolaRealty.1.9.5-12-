@@ -2,7 +2,13 @@ import { db } from "./db";
 import { listings, blogs, users } from "@shared/schema";
 import bcrypt from "bcryptjs";
 
-async function seed() {
+export async function seed() {
+  const existingUsers = await db.select().from(users).limit(1);
+  if (existingUsers.length > 0) {
+    console.log("Database already seeded. Skipping...");
+    return;
+  }
+
   console.log("Seeding database with sample data...");
 
   // 1. Create a Super Admin
