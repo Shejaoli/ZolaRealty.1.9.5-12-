@@ -29,6 +29,7 @@ export interface IStorage {
   getPendingBlogs(): Promise<BlogType[]>;
   getBlogs(): Promise<BlogType[]>;
   getBlogBySlug(slug: string): Promise<BlogType | undefined>;
+  getBlog(id: number): Promise<BlogType | undefined>;
   createBlog(blog: InsertBlog): Promise<BlogType>;
   updateBlog(id: number, blog: Partial<InsertBlog>): Promise<BlogType>;
   deleteBlog(id: number): Promise<void>;
@@ -119,6 +120,11 @@ export class DatabaseStorage implements IStorage {
 
   async getBlogBySlug(slug: string): Promise<Blog | undefined> {
     const [blog] = await db.select().from(blogs).where(eq(blogs.slug, slug));
+    return blog;
+  }
+
+  async getBlog(id: number): Promise<Blog | undefined> {
+    const [blog] = await db.select().from(blogs).where(eq(blogs.id, id));
     return blog;
   }
 

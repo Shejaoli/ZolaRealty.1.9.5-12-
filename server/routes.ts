@@ -9,6 +9,7 @@ import { requireAdmin, requireSuper } from "./auth";
 import bcrypt from "bcryptjs";
 import { insertUserSchema } from "@shared/schema";
 import multer from "multer";
+import { sendAdminAlert } from "./email";
 
 const storage_config = multer.diskStorage({
   destination: async (req, file, cb) => {
@@ -171,6 +172,11 @@ export async function registerRoutes(
           entityType: "listing",
           entityId: listing.id
         });
+        await sendAdminAlert({
+          type: "listing",
+          title: listing.title,
+          entityId: listing.id
+        });
       }
       res.status(201).json(listing);
     } catch (err: any) {
@@ -194,6 +200,14 @@ export async function registerRoutes(
           entityType: "listing",
           entityId: id
         });
+        const currentListing = await storage.getListing(id);
+        if (currentListing && !currentListing.approved) {
+          await sendAdminAlert({
+            type: "listing",
+            title: currentListing.title,
+            entityId: id
+          });
+        }
       }
       res.json(listing);
     } catch (err: any) {
@@ -259,6 +273,11 @@ export async function registerRoutes(
           entityType: "blog",
           entityId: post.id
         });
+        await sendAdminAlert({
+          type: "blog",
+          title: post.title,
+          entityId: post.id
+        });
       }
       res.status(201).json(post);
     } catch (err: any) {
@@ -282,6 +301,14 @@ export async function registerRoutes(
           entityType: "blog",
           entityId: id
         });
+        const currentBlog = await storage.getBlog(id);
+        if (currentBlog && !currentBlog.approved) {
+          await sendAdminAlert({
+            type: "blog",
+            title: currentBlog.title,
+            entityId: id
+          });
+        }
       }
       res.json(post);
     } catch (err: any) {
