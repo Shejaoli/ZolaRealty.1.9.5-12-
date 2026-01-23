@@ -18,7 +18,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useState, useRef } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "wouter";
+import { MediaManager } from "@/components/MediaManager";
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
@@ -579,6 +579,12 @@ export default function AdminDashboard() {
                           </FormItem>
                         )}
                       />
+                      {editingListing && (
+                        <div className="space-y-2">
+                          <FormLabel>Media Gallery</FormLabel>
+                          <MediaManager entityType="listing" entityId={editingListing.id} />
+                        </div>
+                      )}
                       
                       <div className="grid grid-cols-2 gap-4">
                         <FormField
@@ -947,6 +953,12 @@ export default function AdminDashboard() {
                           </FormItem>
                         )}
                       />
+                      {editingBlog && (
+                        <div className="space-y-2">
+                          <FormLabel>Media Gallery</FormLabel>
+                          <MediaManager entityType="blog" entityId={editingBlog.id} />
+                        </div>
+                      )}
                       <FormField
                         control={blogForm.control}
                         name="slug"

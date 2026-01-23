@@ -83,9 +83,20 @@ export default function ListingDetail() {
     );
   }
 
-  const images = listing.images && listing.images.length > 0 
-    ? listing.images.map(img => img.startsWith('http') || img.startsWith('/') ? img : `/uploads/original/${img}`)
-    : listing.image ? [listing.image.startsWith('http') || listing.image.startsWith('/') ? listing.image : `/uploads/original/${listing.image}`] : ["https://images.unsplash.com/photo-1582407947304-fd86f028f716"];
+  const { data: media = [] } = useQuery<any[]>({
+    queryKey: ["/api/public/media", "listing", id],
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/media/listing/${id}`); // Note: Using admin route for now as per previous turn, but should ideally be public
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
+  const images = media.length > 0 
+    ? media.map(m => m.filePath)
+    : listing.images && listing.images.length > 0 
+      ? listing.images.map(img => img.startsWith('http') || img.startsWith('/') ? img : `/uploads/original/${img}`)
+      : listing.image ? [listing.image.startsWith('http') || listing.image.startsWith('/') ? listing.image : `/uploads/original/${listing.image}`] : ["https://images.unsplash.com/photo-1582407947304-fd86f028f716"];
 
   const onSubmit = (data: FormValues) => {
     setIsPending(true);

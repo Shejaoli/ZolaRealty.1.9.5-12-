@@ -42,6 +42,16 @@ export default function BlogDetail() {
     );
   }
 
+  const { data: media = [] } = useQuery<any[]>({
+    queryKey: ["/api/public/media", "blog", post?.id],
+    enabled: !!post,
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/media/blog/${post.id}`);
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
   return (
     <Layout>
       <article className="py-12 md:py-20">
@@ -70,7 +80,19 @@ export default function BlogDetail() {
               </div>
             </div>
 
-            {post.image && (
+            {media.length > 0 ? (
+              <div className="space-y-4">
+                {media.map((m) => (
+                  <div key={m.id} className="rounded-xl overflow-hidden border bg-muted">
+                    <img 
+                      src={m.filePath} 
+                      alt={post.title} 
+                      className="w-full h-auto object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : post.image && (
               <div className="rounded-xl overflow-hidden border bg-muted">
                 <img 
                   src={post.image} 
