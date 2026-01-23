@@ -1,0 +1,140 @@
+Do NOT switch modes.
+Do NOT use autonomous mode.
+Do NOT explain.
+Do NOT summarize.
+MAKE REAL CODE CHANGES.
+
+========================
+CURRENT STEP
+
+ADMIN STEP — FORCE FIX CREATE SUB-ADMIN FORM SUBMISSION
+
+This step ONLY.
+Do NOT touch login.
+Do NOT touch permissions.
+Do NOT touch listings or blogs.
+
+========================
+PROBLEM
+
+Create Sub-Admin modal opens, but clicking
+Create Sub-Admin does NOTHING:
+
+No API call
+
+No error
+
+No success
+
+No DB insert
+
+Form submission is broken or missing.
+
+========================
+GOAL
+
+When clicking Create Sub-Admin:
+
+Form submits
+
+POST request sent
+
+Backend receives request
+
+User is inserted into DB
+
+UI shows success or error
+
+========================
+SCOPE (STRICT)
+
+Frontend ONLY unless API route missing:
+
+CreateSubAdmin.tsx (or modal component)
+
+AdminDashboard.tsx if modal is mounted there
+
+Backend ONLY if route does not exist:
+
+POST /api/admin/create-subadmin
+
+========================
+FRONTEND FIX (REQUIRED)
+
+In Create Sub-Admin modal:
+
+Wrap inputs in <form onSubmit={handleSubmit}>
+
+Button MUST be:
+<button type="submit">Create Sub-Admin</button>
+
+Implement:
+
+handleSubmit(event):
+
+event.preventDefault()
+
+console.log("SUBMIT CLICKED")
+
+call fetch("/api/admin/create-subadmin", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+credentials: "include",
+body: JSON.stringify({ username, password })
+})
+
+Log response JSON
+
+Show alert or inline message on:
+
+success
+
+error
+
+NO silent failures allowed.
+
+========================
+BACKEND CHECK (ONLY IF NEEDED)
+
+Ensure route exists:
+
+POST /api/admin/create-subadmin
+
+Handler MUST:
+
+read username + password
+
+hash password
+
+insert into users table with role = "subadmin"
+
+return JSON { success: true }
+
+If frontend path mismatches backend path,
+FIX FRONTEND TO MATCH BACKEND.
+
+========================
+DEBUG RULES
+
+Add console logs:
+
+"SUBMIT CLICKED"
+
+"API RESPONSE"
+
+Remove logs only after confirmed working.
+
+========================
+STOP CONDITIONS
+
+When:
+
+Clicking button triggers submit
+
+Network tab shows POST request
+
+Database contains new sub-admin
+
+UI confirms success or shows real error
+
+STOP immediately after this step.

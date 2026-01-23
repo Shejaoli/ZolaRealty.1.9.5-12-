@@ -458,7 +458,8 @@ export default function AdminDashboard() {
                 <Form {...userForm}>
                   <form 
                     onSubmit={(e) => {
-                      console.log("Form submit triggered");
+                      e.preventDefault();
+                      console.log("SUBMIT CLICKED");
                       userForm.handleSubmit((data) => {
                         console.log("Form data valid, calling mutate:", data);
                         createUserMutation.mutate(data);
