@@ -221,12 +221,17 @@ export default function AdminDashboard() {
 
   const createUserMutation = useMutation({
     mutationFn: async (data: any) => {
+      console.log("API call starts with data:", data);
       const res = await apiRequest("POST", "/api/admin/create-subadmin", data);
+      console.log("API call response status:", res.status);
       if (!res.ok) {
         const errorData = await res.json();
+        console.log("API call error data:", errorData);
         throw new Error(errorData.message || "Failed to create sub-admin");
       }
-      return res.json();
+      const result = await res.json();
+      console.log("API call success result:", result);
+      return result;
     },
     onSuccess: () => {
       toast({ title: "Success", description: "Sub-admin created successfully" });
@@ -451,7 +456,16 @@ export default function AdminDashboard() {
                   <DialogTitle>Create Sub-Admin</DialogTitle>
                 </DialogHeader>
                 <Form {...userForm}>
-                  <form onSubmit={userForm.handleSubmit((data) => createUserMutation.mutate(data))} className="space-y-4">
+                  <form 
+                    onSubmit={(e) => {
+                      console.log("Form submit triggered");
+                      userForm.handleSubmit((data) => {
+                        console.log("Form data valid, calling mutate:", data);
+                        createUserMutation.mutate(data);
+                      })(e);
+                    }} 
+                    className="space-y-4"
+                  >
                     <FormField
                       control={userForm.control}
                       name="username"
