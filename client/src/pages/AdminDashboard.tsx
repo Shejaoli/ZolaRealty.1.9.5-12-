@@ -8,13 +8,15 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2, Upload, X, History } from "lucide-react";
+import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2, Upload, X, History, Bell } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertListingSchema, insertBlogSchema, insertUserSchema, type Listing, type InsertListing, type Blog, type InsertBlog, type User, type Lead } from "@shared/schema";
 import { useState, useRef } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
@@ -52,6 +54,20 @@ export default function AdminDashboard() {
   const { data: auditLogs, isLoading: auditLoading } = useQuery<any[]>({
     queryKey: ["/api/admin/audit"],
     enabled: !!user && user.role === "super",
+  });
+
+  const { data: notifications, isLoading: notificationsLoading } = useQuery<any[]>({
+    queryKey: ["/api/admin/notifications"],
+    enabled: !!user && user.role === "super",
+  });
+
+  const markReadMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("PUT", `/api/admin/notifications/${id}/read`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/notifications"] });
+    },
   });
 
   const uploadMutation = useMutation({
@@ -318,6 +334,43 @@ export default function AdminDashboard() {
         </div>
         <div className="flex items-center gap-4">
           <span className="text-sm text-gray-600">Logged in as {user?.username} ({user?.role})</span>
+          {user?.role === "super" && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="icon" className="relative">
+                  <Bell className="h-4 w-4" />
+                  {notifications && notifications.length > 0 && (
+                    <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center p-0 text-[10px]">
+                      {notifications.length}
+                    </Badge>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-0" align="end">
+                <div className="p-4 border-b font-semibold">Notifications</div>
+                <div className="max-h-80 overflow-y-auto">
+                  {notificationsLoading ? (
+                    <div className="p-4 text-center"><Loader2 className="h-4 w-4 animate-spin mx-auto" /></div>
+                  ) : notifications?.length === 0 ? (
+                    <div className="p-4 text-center text-sm text-gray-500">No new notifications</div>
+                  ) : (
+                    notifications?.map((notif) => (
+                      <div 
+                        key={notif.id} 
+                        className="p-4 border-b hover:bg-gray-50 cursor-pointer transition-colors"
+                        onClick={() => markReadMutation.mutate(notif.id)}
+                      >
+                        <div className="text-sm font-medium">{notif.message}</div>
+                        <div className="text-[10px] text-gray-500 mt-1">
+                          {new Date(notif.createdAt).toLocaleString()}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
+          )}
           {user?.role === "super" && (
             <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
               <DialogTrigger asChild>

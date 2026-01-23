@@ -159,6 +159,13 @@ export async function registerRoutes(
         entityType: "listing",
         entityId: listing.id
       });
+      if ((req.user as any).role === "sub") {
+        await storage.createNotification({
+          message: "New listing pending approval",
+          entityType: "listing",
+          entityId: listing.id
+        });
+      }
       res.status(201).json(listing);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to create listing" });
@@ -175,6 +182,13 @@ export async function registerRoutes(
         entityType: "listing",
         entityId: id
       });
+      if ((req.user as any).role === "sub") {
+        await storage.createNotification({
+          message: "Listing updated — approval needed",
+          entityType: "listing",
+          entityId: id
+        });
+      }
       res.json(listing);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to update listing" });
@@ -233,6 +247,13 @@ export async function registerRoutes(
         entityType: "blog",
         entityId: post.id
       });
+      if ((req.user as any).role === "sub") {
+        await storage.createNotification({
+          message: "New blog pending approval",
+          entityType: "blog",
+          entityId: post.id
+        });
+      }
       res.status(201).json(post);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to create blog post" });
@@ -249,6 +270,13 @@ export async function registerRoutes(
         entityType: "blog",
         entityId: id
       });
+      if ((req.user as any).role === "sub") {
+        await storage.createNotification({
+          message: "Blog post updated — approval needed",
+          entityType: "blog",
+          entityId: id
+        });
+      }
       res.json(post);
     } catch (err: any) {
       res.status(400).json({ message: err.message || "Failed to update blog post" });
@@ -290,6 +318,21 @@ export async function registerRoutes(
   app.get("/api/admin/audit", requireSuper, async (_req, res) => {
     const logs = await storage.getAuditLogs();
     res.json(logs);
+  });
+
+  app.get("/api/admin/notifications", requireSuper, async (_req, res) => {
+    const notifications = await storage.getNotifications();
+    res.json(notifications);
+  });
+
+  app.put("/api/admin/notifications/:id/read", requireSuper, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.markNotificationRead(id);
+      res.status(204).end();
+    } catch (err: any) {
+      res.status(400).json({ message: "Failed to mark notification as read" });
+    }
   });
 
   app.post("/api/admin/users", requireSuper, async (req, res) => {

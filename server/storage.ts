@@ -41,6 +41,11 @@ export interface IStorage {
   // Audit Logs
   createAuditLog(log: { userId: number, action: string, entityType: string, entityId: number }): Promise<void>;
   getAuditLogs(): Promise<any[]>;
+
+  // Notifications
+  createNotification(notif: { message: string, entityType: string, entityId: number }): Promise<void>;
+  getNotifications(): Promise<any[]>;
+  markNotificationRead(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -173,6 +178,24 @@ export class DatabaseStorage implements IStorage {
     .from(auditLogs)
     .leftJoin(users, eq(auditLogs.userId, users.id))
     .orderBy(desc(auditLogs.timestamp));
+  }
+
+  // Notifications
+  async createNotification(notif: { message: string, entityType: string, entityId: number }): Promise<void> {
+    await db.insert(notifications).values(notif);
+  }
+
+  async getNotifications(): Promise<any[]> {
+    return await db.select()
+      .from(notifications)
+      .where(eq(notifications.isRead, false))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async markNotificationRead(id: number): Promise<void> {
+    await db.update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, id));
   }
 }
 
