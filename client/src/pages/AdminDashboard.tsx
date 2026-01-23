@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2, Upload, X, History, Bell } from "lucide-react";
+import { Loader2, LogOut, LayoutDashboard, FileText, Users, Building2, Plus, Pencil, Trash2, Upload, X, History, Bell, Check } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
@@ -17,6 +17,7 @@ import { insertListingSchema, insertBlogSchema, insertUserSchema, type Listing, 
 import { useState, useRef } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
+import { Link } from "wouter";
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
@@ -370,6 +371,14 @@ export default function AdminDashboard() {
                 </div>
               </PopoverContent>
             </Popover>
+          )}
+          {user?.role === "super" && (
+            <Link href="/admin/moderation">
+              <Button variant="outline" size="sm" className="flex items-center gap-2">
+                <Check className="h-4 w-4" />
+                Moderation Queue
+              </Button>
+            </Link>
           )}
           {user?.role === "super" && (
             <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>

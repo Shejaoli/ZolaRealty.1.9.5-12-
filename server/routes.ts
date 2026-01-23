@@ -149,6 +149,12 @@ export async function registerRoutes(
     res.json(allListings);
   });
 
+  app.get("/api/admin/moderation", requireSuper, async (_req, res) => {
+    const listings = await storage.getPendingListings();
+    const blogs = await storage.getPendingBlogs();
+    res.json({ listings, blogs });
+  });
+
   app.post("/api/admin/listings", requireAdmin, async (req, res) => {
     try {
       const input = insertListingSchema.parse(req.body);

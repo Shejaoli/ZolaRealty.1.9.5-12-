@@ -17,6 +17,7 @@ export interface IStorage {
 
   // Listings
   getApprovedListings(): Promise<ListingType[]>;
+  getPendingListings(): Promise<ListingType[]>;
   getListings(): Promise<ListingType[]>;
   getListing(id: number): Promise<ListingType | undefined>;
   createListing(listing: InsertListing): Promise<ListingType>;
@@ -25,6 +26,7 @@ export interface IStorage {
 
   // Blogs
   getApprovedBlogs(): Promise<BlogType[]>;
+  getPendingBlogs(): Promise<BlogType[]>;
   getBlogs(): Promise<BlogType[]>;
   getBlogBySlug(slug: string): Promise<BlogType | undefined>;
   createBlog(blog: InsertBlog): Promise<BlogType>;
@@ -74,6 +76,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(listings).where(eq(listings.approved, true));
   }
 
+  async getPendingListings(): Promise<Listing[]> {
+    return await db.select().from(listings).where(eq(listings.approved, false));
+  }
+
   async getListing(id: number): Promise<Listing | undefined> {
     const [listing] = await db.select().from(listings).where(eq(listings.id, id));
     return listing;
@@ -105,6 +111,10 @@ export class DatabaseStorage implements IStorage {
 
   async getApprovedBlogs(): Promise<Blog[]> {
     return await db.select().from(blogs).where(eq(blogs.approved, true));
+  }
+
+  async getPendingBlogs(): Promise<Blog[]> {
+    return await db.select().from(blogs).where(eq(blogs.approved, false));
   }
 
   async getBlogBySlug(slug: string): Promise<Blog | undefined> {
