@@ -1111,21 +1111,20 @@ export default function AdminDashboard() {
                   <tr className="border-b bg-gray-50">
                     <th className="p-3 text-sm font-semibold">User</th>
                     <th className="p-3 text-sm font-semibold">Action</th>
-                    <th className="p-3 text-sm font-semibold">Entity</th>
-                    <th className="p-3 text-sm font-semibold">ID</th>
+                    <th className="p-3 text-sm font-semibold">Item</th>
                     <th className="p-3 text-sm font-semibold">Time</th>
                   </tr>
                 </thead>
                 <tbody>
                   {auditLoading ? (
                     <tr>
-                      <td colSpan={5} className="p-8 text-center">
+                      <td colSpan={4} className="p-8 text-center">
                         <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
                       </td>
                     </tr>
                   ) : auditLogs?.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="p-8 text-center text-gray-500">
+                      <td colSpan={4} className="p-8 text-center text-gray-500">
                         No logs found.
                       </td>
                     </tr>
@@ -1143,8 +1142,9 @@ export default function AdminDashboard() {
                             {log.action}
                           </span>
                         </td>
-                        <td className="p-3 text-sm text-gray-500 capitalize">{log.entityType}</td>
-                        <td className="p-3 text-sm text-gray-500">#{log.entityId}</td>
+                        <td className="p-3 text-sm text-gray-500">
+                          <span className="capitalize">{log.entityType}</span> #{log.entityId}
+                        </td>
                         <td className="p-3 text-sm text-gray-500">{new Date(log.timestamp).toLocaleString()}</td>
                       </tr>
                     ))
