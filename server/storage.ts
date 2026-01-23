@@ -1,10 +1,10 @@
 import {
-  listings, blogs, leads, users, notifications, contentVersions,
+  listings, blogs, leads, users, notifications, contentVersions, media,
   type Listing, type InsertListing,
   type Blog, type InsertBlog,
   type Lead, type InsertLead,
   type User, type InsertUser,
-  type ContentVersion,
+  type ContentVersion, type Media,
   auditLogs, type Blog as BlogType, type Listing as ListingType
 } from "@shared/schema";
 import { db } from "./db";
