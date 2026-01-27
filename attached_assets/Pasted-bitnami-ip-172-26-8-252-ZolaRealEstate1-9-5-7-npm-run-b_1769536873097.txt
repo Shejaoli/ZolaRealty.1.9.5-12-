@@ -1,0 +1,40 @@
+bitnami@ip-172-26-8-252:~/ZolaRealEstate1.9.5.7$ npm run build
+
+> rest-express@1.0.0 build
+> tsx script/build.ts
+
+building client...
+vite v7.3.0 building client environment for production...
+✓ 2158 modules transformed.
+
+<--- Last few GCs --->
+
+[68346:0x556a586ea000]    13586 ms: Mark-Compact 248.2 (258.2) -> 247.5 (258.7) MB, pooled: 0 MB, 215.40 / 0.00 ms  (average mu = 0.519, current mu = 0.025) allocation failure; scavenge might not succeed
+[68346:0x556a586ea000]    13871 ms: Mark-Compact 248.9 (259.3) -> 248.2 (259.6) MB, pooled: 0 MB, 271.37 / 0.00 ms  (average mu = 0.325, current mu = 0.048) allocation failure; scavenge might not succeed
+
+
+<--- JS stacktrace --->
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x556a34b35e98 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/opt/bitnami/node/bin/node]
+ 2: 0x556a34f1f720 v8::Utils::ReportOOMFailure(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [/opt/bitnami/node/bin/node]
+ 3: 0x556a34f1fac8 v8::internal::V8::FatalProcessOutOfMemory(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [/opt/bitnami/node/bin/node]
+ 4: 0x556a3515b3a7  [/opt/bitnami/node/bin/node]
+ 5: 0x556a35174e49 v8::internal::Heap::CollectGarbage(v8::internal::AllocationSpace, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags) [/opt/bitnami/node/bin/node]
+ 6: 0x556a351494df v8::internal::HeapAllocator::AllocateRawWithLightRetrySlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment) [/opt/bitnami/node/bin/node]
+ 7: 0x556a3514a2c5 v8::internal::HeapAllocator::AllocateRawWithRetryOrFailSlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment) [/opt/bitnami/node/bin/node]
+ 8: 0x556a3512287b v8::internal::Factory::AllocateRaw(int, v8::internal::AllocationType, v8::internal::AllocationAlignment) [/opt/bitnami/node/bin/node]
+ 9: 0x556a3511143c v8::internal::FactoryBase<v8::internal::Factory>::AllocateRawArray(int, v8::internal::AllocationType) [/opt/bitnami/node/bin/node]
+10: 0x556a35111596 v8::internal::FactoryBase<v8::internal::Factory>::NewFixedArrayWithFiller(v8::internal::Handle<v8::internal::Map>, int, v8::internal::Handle<v8::internal::HeapObject>, v8::internal::AllocationType) [/opt/bitnami/node/bin/node]
+11: 0x556a354405c8 v8::internal::Handle<v8::internal::NumberDictionary> v8::internal::HashTable<v8::internal::NumberDictionary, v8::internal::NumberDictionaryShape>::New<v8::internal::Isolate>(v8::internal::Isolate*, int, v8::internal::AllocationType, v8::internal::MinimumCapacity) [/opt/bitnami/node/bin/node]
+12: 0x556a354407e5 v8::internal::Handle<v8::internal::NumberDictionary> v8::internal::HashTable<v8::internal::NumberDictionary, v8::internal::NumberDictionaryShape>::EnsureCapacity<v8::internal::Isolate>(v8::internal::Isolate*, v8::internal::Handle<v8::internal::NumberDictionary>, int, v8::internal::AllocationType) [/opt/bitnami/node/bin/node]
+13: 0x556a35441515 v8::internal::Handle<v8::internal::NumberDictionary> v8::internal::Dictionary<v8::internal::NumberDictionary, v8::internal::NumberDictionaryShape>::Add<v8::internal::Isolate, (v8::internal::AllocationType)0>(v8::internal::Isolate*, v8::internal::Handle<v8::internal::NumberDictionary>, unsigned int, v8::internal::Handle<v8::internal::Object>, v8::internal::PropertyDetails, v8::internal::InternalIndex*) [/opt/bitnami/node/bin/node]
+14: 0x556a352fea8f  [/opt/bitnami/node/bin/node]
+15: 0x556a353aad97 v8::internal::JSObject::AddDataElement(v8::internal::Handle<v8::internal::JSObject>, unsigned int, v8::internal::Handle<v8::internal::Object>, v8::internal::PropertyAttributes) [/opt/bitnami/node/bin/node]
+16: 0x556a3542eab2 v8::internal::Object::AddDataProperty(v8::internal::LookupIterator*, v8::internal::Handle<v8::internal::Object>, v8::internal::PropertyAttributes, v8::Maybe<v8::internal::ShouldThrow>, v8::internal::StoreOrigin, v8::internal::EnforceDefineSemantics) [/opt/bitnami/node/bin/node]
+17: 0x556a355a0015 v8::internal::Runtime::SetObjectProperty(v8::internal::Isolate*, v8::internal::Handle<v8::internal::Object>, v8::internal::Handle<v8::internal::Object>, v8::internal::Handle<v8::internal::Object>, v8::internal::StoreOrigin, v8::Maybe<v8::internal::ShouldThrow>) [/opt/bitnami/node/bin/node]
+18: 0x556a355a198b v8::internal::Runtime_SetKeyedProperty(int, unsigned long*, v8::internal::Isolate*) [/opt/bitnami/node/bin/node]
+19: 0x556a35b08476  [/opt/bitnami/node/bin/node]
+bitnami@ip-172-26-8-25
