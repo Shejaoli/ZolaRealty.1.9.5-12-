@@ -5,6 +5,7 @@ import { serveStatic } from "./static";
 import { createServer } from "http";
 import { seed } from "./seed";
 import path from "path";
+import fs from "fs";
 
 const app = express();
 const httpServer = createServer(app);
@@ -76,6 +77,15 @@ app.use((req, res, next) => {
 
   const port = parseInt(process.env.PORT || "3000", 10);
   
+  // Final pre-flight check for VPS deployment
+  const uploadPath = path.resolve(process.cwd(), "uploads");
+  try {
+    const stats = await fs.promises.stat(uploadPath);
+    log(`Pre-flight: Uploads directory found. UID: ${process.getuid?.() || 'N/A'}, GID: ${process.getgid?.() || 'N/A'}`);
+  } catch (e) {
+    log(`Pre-flight: Uploads directory check skipped or failed: ${e}`, "error");
+  }
+
   httpServer.listen(
     {
       port,

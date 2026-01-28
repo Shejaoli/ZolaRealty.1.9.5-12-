@@ -80,6 +80,13 @@ export default function ListingDetail() {
     );
   }
 
+  const images = listing ? (media.length > 0 
+    ? media.map(m => m.filePath)
+    : listing.images && listing.images.length > 0 
+      ? listing.images.map(img => img.startsWith('http') || img.startsWith('/') ? img : `/uploads/original/${img}`)
+      : listing.image ? [listing.image.startsWith('http') || listing.image.startsWith('/') ? listing.image : `/uploads/original/${listing.image}`] : ["https://images.unsplash.com/photo-1582407947304-fd86f028f716"]
+  ) : ["https://images.unsplash.com/photo-1582407947304-fd86f028f716"];
+
   if (!listing) {
     return (
       <Layout>
@@ -92,12 +99,6 @@ export default function ListingDetail() {
       </Layout>
     );
   }
-
-  const images = media.length > 0 
-    ? media.map(m => m.filePath)
-    : listing.images && listing.images.length > 0 
-      ? listing.images.map(img => img.startsWith('http') || img.startsWith('/') ? img : `/uploads/original/${img}`)
-      : listing.image ? [listing.image.startsWith('http') || listing.image.startsWith('/') ? listing.image : `/uploads/original/${listing.image}`] : ["https://images.unsplash.com/photo-1582407947304-fd86f028f716"];
 
   const onSubmit = (data: FormValues) => {
     setIsPending(true);

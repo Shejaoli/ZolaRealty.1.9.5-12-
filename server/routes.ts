@@ -53,9 +53,17 @@ export async function registerRoutes(
   const absoluteUploadsPath = path.resolve(process.cwd(), "uploads");
   try {
     await fs.mkdir(absoluteUploadsPath, { recursive: true });
-    log(`Confirmed existence of absolute uploads path: ${absoluteUploadsPath}`);
+    
+    // Explicit permission check for VPS/PM2 environment
+    await fs.access(absoluteUploadsPath, fs.constants.W_OK);
+    const stats = await fs.stat(absoluteUploadsPath);
+    log(`Permissions verified for uploads path: ${absoluteUploadsPath} (Mode: ${stats.mode.toString(8)})`);
   } catch (err: any) {
-    log(`Warning: Could not create upload directory: ${err.message}`, "error");
+    if (err.code === 'EACCES') {
+      log(`CRITICAL: Permission denied for upload directory ${absoluteUploadsPath}. PM2 user lacks write access.`, "error");
+    } else {
+      log(`Warning: Could not stabilize upload directory: ${err.message}`, "error");
+    }
   }
   app.use("/uploads", express.static(absoluteUploadsPath));
 
