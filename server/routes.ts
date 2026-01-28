@@ -17,7 +17,7 @@ const storage_config = multer.diskStorage({
     try {
       const { entityType } = req.body;
       const subDir = entityType === "listing" ? "listings" : entityType === "blog" ? "blogs" : "misc";
-      const uploadDir = path.resolve(process.cwd(), "uploads", subDir);
+      const uploadDir = path.join(process.cwd(), "uploads", subDir);
       
       // Ensure directory exists with recursive mkdir
       await fs.mkdir(uploadDir, { recursive: true });
@@ -40,7 +40,8 @@ const storage_config = multer.diskStorage({
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, `${uniqueSuffix}-${file.originalname}`);
+    const sanitizedName = file.originalname.replace(/[^a-z0-9.]/gi, '-').toLowerCase();
+    cb(null, `${uniqueSuffix}-${sanitizedName}`);
   }
 });
 
@@ -60,7 +61,7 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   // Serve uploads statically
-  const absoluteUploadsPath = path.resolve(process.cwd(), "uploads");
+  const absoluteUploadsPath = path.join(process.cwd(), "uploads");
   try {
     await fs.mkdir(absoluteUploadsPath, { recursive: true });
     
@@ -75,7 +76,11 @@ export async function registerRoutes(
       log(`Warning: Could not stabilize upload directory: ${err.message}`, "error");
     }
   }
-  app.use("/uploads", express.static(absoluteUploadsPath));
+  app.use("/uploads", express.static(absoluteUploadsPath, {
+    maxAge: '1d',
+    etag: true,
+    index: false
+  }));
 
   app.post("/api/admin/upload", requireAdmin, (req, res, next) => {
     upload.single("image")(req, res, (err) => {
