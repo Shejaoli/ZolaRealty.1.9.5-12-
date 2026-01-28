@@ -1,4 +1,4 @@
-import { pgTable, text, serial, real, timestamp, integer, jsonb, varchar, index, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, doublePrecision, timestamp, integer, jsonb, varchar, index, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -14,7 +14,7 @@ export const listings = pgTable("listings", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   description: text("description"),
-  price: real("price"),
+  price: doublePrecision("price"),
   category: text("category", { enum: ["Industrial", "Commercial", "Residential"] }),
   size: text("size"),
   image: text("image"),
