@@ -25,7 +25,7 @@ export function MediaManager({ entityType, entityId }: MediaManagerProps) {
       const formData = new FormData();
       formData.append("entityType", entityType);
       formData.append("entityId", entityId.toString());
-      formData.append("image", file);
+      formData.append("images", file);
       
       const res = await fetch("/api/admin/upload", {
         method: "POST",
