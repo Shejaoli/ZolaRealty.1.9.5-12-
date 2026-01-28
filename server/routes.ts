@@ -19,9 +19,14 @@ const storage_config = multer.diskStorage({
     const uploadDir = path.resolve(process.cwd(), "uploads", subDir);
     try {
       await fs.mkdir(uploadDir, { recursive: true });
+      // Verify write access
+      const testFile = path.join(uploadDir, ".write-test");
+      await fs.writeFile(testFile, "");
+      await fs.unlink(testFile);
       cb(null, uploadDir);
-    } catch (err) {
-      cb(err as Error, uploadDir);
+    } catch (err: any) {
+      log(`Upload directory error: ${err.message}`, "error");
+      cb(new Error(`Server storage error: ${err.message}`), uploadDir);
     }
   },
   filename: (req, file, cb) => {
@@ -46,8 +51,13 @@ export async function registerRoutes(
 ): Promise<Server> {
   // Serve uploads statically
   const absoluteUploadsPath = path.resolve(process.cwd(), "uploads");
+  try {
+    await fs.mkdir(absoluteUploadsPath, { recursive: true });
+    log(`Confirmed existence of absolute uploads path: ${absoluteUploadsPath}`);
+  } catch (err: any) {
+    log(`Warning: Could not create upload directory: ${err.message}`, "error");
+  }
   app.use("/uploads", express.static(absoluteUploadsPath));
-  log(`Resolved absolute uploads path: ${absoluteUploadsPath}`);
 
   // Media Admin Routes
   app.post("/api/admin/upload", requireAdmin, upload.single("image"), async (req, res) => {
