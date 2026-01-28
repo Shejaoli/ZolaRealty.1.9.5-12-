@@ -85,6 +85,7 @@ export default function ListingDetail() {
 
   const { data: media = [] } = useQuery<any[]>({
     queryKey: ["/api/public/media", "listing", id],
+    enabled: !!listing,
     queryFn: async () => {
       const res = await fetch(`/api/admin/media/listing/${id}`); // Note: Using admin route for now as per previous turn, but should ideally be public
       if (!res.ok) return [];
