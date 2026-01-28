@@ -23,9 +23,9 @@ export function MediaManager({ entityType, entityId }: MediaManagerProps) {
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append("image", file);
       formData.append("entityType", entityType);
       formData.append("entityId", entityId.toString());
+      formData.append("image", file);
       
       const res = await fetch("/api/admin/upload", {
         method: "POST",

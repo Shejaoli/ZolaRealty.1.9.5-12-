@@ -109,6 +109,16 @@ export async function registerRoutes(
         sortOrder: 0,
         uploadedBy: (req.user as any).id
       });
+      
+      // Double check that the file exists on disk where we think it is
+      const absolutePath = path.join(process.cwd(), filePath);
+      try {
+        await fs.access(absolutePath);
+        log(`Upload confirmed: File exists at ${absolutePath}`);
+      } catch (err) {
+        log(`CRITICAL: Uploaded file missing at ${absolutePath}. Check multer destination/filename logic.`, "error");
+      }
+      
       res.json(mediaItem);
     } catch (err: any) {
       log(`Database error during upload: ${err.message}`, "error");

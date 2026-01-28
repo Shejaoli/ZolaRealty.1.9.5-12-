@@ -815,11 +815,11 @@ export default function AdminDashboard() {
                                         setIsUploading(true);
                                         try {
                                           const formData = new FormData();
-                                          formData.append("image", file);
                                           formData.append("entityType", "listing");
                                           if (editingListing) {
                                             formData.append("entityId", editingListing.id.toString());
                                           }
+                                          formData.append("image", file);
                                           const res = await fetch("/api/admin/upload", {
                                             method: "POST",
                                             body: formData,
