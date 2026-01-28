@@ -14,23 +14,33 @@ import { log } from "./index";
 
 const storage_config = multer.diskStorage({
   destination: async (req, file, cb) => {
-    const { entityType } = req.body;
-    const subDir = entityType === "listing" ? "listings" : entityType === "blog" ? "blogs" : "";
-    const uploadDir = path.resolve(process.cwd(), "uploads", subDir);
     try {
+      const { entityType } = req.body;
+      const subDir = entityType === "listing" ? "listings" : entityType === "blog" ? "blogs" : "misc";
+      const uploadDir = path.resolve(process.cwd(), "uploads", subDir);
+      
+      // Ensure directory exists with recursive mkdir
       await fs.mkdir(uploadDir, { recursive: true });
-      // Verify write access
-      const testFile = path.join(uploadDir, ".write-test");
-      await fs.writeFile(testFile, "");
-      await fs.unlink(testFile);
+      
+      // Verify write access by attempting to create a temporary file
+      const testFile = path.join(uploadDir, `.write-test-${Date.now()}`);
+      try {
+        await fs.writeFile(testFile, "");
+        await fs.unlink(testFile);
+      } catch (writeErr) {
+        log(`Permission check failed for ${uploadDir}: ${writeErr}`, "error");
+        return cb(new Error(`Server storage permission error: ${writeErr.message}`), uploadDir);
+      }
+      
       cb(null, uploadDir);
     } catch (err: any) {
-      log(`Upload directory error: ${err.message}`, "error");
-      cb(new Error(`Server storage error: ${err.message}`), uploadDir);
+      log(`Upload directory setup error: ${err.message}`, "error");
+      cb(new Error(`Server storage setup error: ${err.message}`), "");
     }
   },
   filename: (req, file, cb) => {
-    cb(null, `${Date.now()}-${file.originalname}`);
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, `${uniqueSuffix}-${file.originalname}`);
   }
 });
 
@@ -67,14 +77,24 @@ export async function registerRoutes(
   }
   app.use("/uploads", express.static(absoluteUploadsPath));
 
-  // Media Admin Routes
-  app.post("/api/admin/upload", requireAdmin, upload.single("image"), async (req, res) => {
-    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+  app.post("/api/admin/upload", requireAdmin, (req, res, next) => {
+    upload.single("image")(req, res, (err) => {
+      if (err instanceof multer.MulterError) {
+        return res.status(400).json({ message: `Multer error: ${err.message}` });
+      } else if (err) {
+        return res.status(500).json({ message: `Upload error: ${err.message}` });
+      }
+      next();
+    });
+  }, async (req, res) => {
+    if (!req.file) return res.status(400).json({ message: "No file uploaded or file rejected" });
     
     const { entityType, entityId } = req.body;
     if (!entityType) return res.status(400).json({ message: "entityType is required" });
 
-    const filePath = `/uploads/${req.file.filename}`;
+    // Ensure we use the relative path for the database, but it must be consistent
+    const subDir = entityType === "listing" ? "listings" : entityType === "blog" ? "blogs" : "misc";
+    const filePath = `/uploads/${subDir}/${req.file.filename}`;
     
     try {
       const mediaItem = await storage.createMedia({
@@ -86,7 +106,8 @@ export async function registerRoutes(
       });
       res.json(mediaItem);
     } catch (err: any) {
-      res.status(500).json({ message: err.message });
+      log(`Database error during upload: ${err.message}`, "error");
+      res.status(500).json({ message: `Database error: ${err.message}` });
     }
   });
 
