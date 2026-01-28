@@ -102,6 +102,10 @@ export async function registerRoutes(
     const filePath = `/uploads/${subDir}/${req.file.filename}`;
     
     try {
+      // Ensure directory exists (useful for VPS)
+      const absoluteDir = path.join(process.cwd(), "uploads", subDir);
+      await fs.mkdir(absoluteDir, { recursive: true });
+
       const mediaItem = await storage.createMedia({
         entityType,
         entityId: entityId ? parseInt(entityId) : null,
