@@ -605,13 +605,6 @@ export default function AdminDashboard() {
                           </FormItem>
                         )}
                       />
-                      {editingListing && (
-                        <div className="space-y-2">
-                          <FormLabel>Media Gallery</FormLabel>
-                          <MediaManager entityType="listing" entityId={editingListing.id} />
-                        </div>
-                      )}
-                      
                       <div className="grid grid-cols-2 gap-4">
                         <FormField
                           control={listingForm.control}
@@ -979,12 +972,6 @@ export default function AdminDashboard() {
                           </FormItem>
                         )}
                       />
-                      {editingBlog && (
-                        <div className="space-y-2">
-                          <FormLabel>Media Gallery</FormLabel>
-                          <MediaManager entityType="blog" entityId={editingBlog.id} />
-                        </div>
-                      )}
                       <FormField
                         control={blogForm.control}
                         name="slug"
