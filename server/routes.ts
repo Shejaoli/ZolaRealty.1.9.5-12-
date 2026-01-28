@@ -27,7 +27,7 @@ const storage_config = multer.diskStorage({
       try {
         await fs.writeFile(testFile, "");
         await fs.unlink(testFile);
-      } catch (writeErr) {
+      } catch (writeErr: any) {
         log(`Permission check failed for ${uploadDir}: ${writeErr}`, "error");
         return cb(new Error(`Server storage permission error: ${writeErr.message}`), uploadDir);
       }

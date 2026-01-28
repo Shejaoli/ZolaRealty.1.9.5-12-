@@ -1047,9 +1047,10 @@ export default function AdminDashboard() {
                                     className="hidden" 
                                     ref={blogFileRef}
                                     accept="image/*"
+                                    multiple
                                     onChange={(e) => {
-                                      const file = e.target.files?.[0];
-                                      if (file) handleImageUpload(file, blogForm);
+                                      const files = e.target.files;
+                                      if (files) handleImageUpload(files, blogForm);
                                     }}
                                   />
                                 </div>
