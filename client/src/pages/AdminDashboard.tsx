@@ -107,9 +107,9 @@ export default function AdminDashboard() {
   });
 
   const uploadMutation = useMutation({
-    mutationFn: async (file: File) => {
+    mutationFn: async (files: File[]) => {
       const formData = new FormData();
-      formData.append("image", file);
+      files.forEach(file => formData.append("images", file));
       const res = await fetch("/api/admin/upload", {
         method: "POST",
         body: formData,
@@ -119,11 +119,12 @@ export default function AdminDashboard() {
     },
   });
 
-  async function handleImageUpload(file: File, form: any) {
+  async function handleImageUpload(files: FileList | null, form: any) {
+    if (!files || files.length === 0) return;
     setIsUploading(true);
     try {
       const formData = new FormData();
-      formData.append("image", file);
+      Array.from(files).forEach(file => formData.append("images", file));
       formData.append("entityType", "blog");
       if (editingBlog) {
         formData.append("entityId", editingBlog.id.toString());
@@ -133,10 +134,14 @@ export default function AdminDashboard() {
         body: formData,
       });
       if (!res.ok) throw new Error("Upload failed");
-      const mediaItem = await res.json();
-      const url = mediaItem.filePath;
-      form.setValue("image", url);
-      toast({ title: "Success", description: "Image uploaded successfully" });
+      const mediaItems = await res.json();
+      
+      // If single image expected (like blog cover), take first
+      if (mediaItems.length > 0) {
+        const url = mediaItems[0].filePath;
+        form.setValue("image", url);
+        toast({ title: "Success", description: `${mediaItems.length} image(s) uploaded successfully` });
+      }
     } catch (err) {
       toast({ title: "Upload failed", variant: "destructive" });
     } finally {

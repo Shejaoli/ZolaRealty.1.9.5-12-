@@ -83,7 +83,7 @@ export async function registerRoutes(
   }));
 
   app.post("/api/admin/upload", requireAdmin, (req, res, next) => {
-    upload.single("image")(req, res, (err) => {
+    upload.array("images", 10)(req, res, (err) => {
       if (err instanceof multer.MulterError) {
         return res.status(400).json({ message: `Multer error: ${err.message}` });
       } else if (err) {
@@ -92,38 +92,42 @@ export async function registerRoutes(
       next();
     });
   }, async (req, res) => {
-    if (!req.file) return res.status(400).json({ message: "No file uploaded or file rejected" });
+    const files = req.files as Express.Multer.File[];
+    if (!files || files.length === 0) return res.status(400).json({ message: "No files uploaded or files rejected" });
     
     const { entityType, entityId } = req.body;
     if (!entityType) return res.status(400).json({ message: "entityType is required" });
 
-    // Ensure we use the relative path for the database, but it must be consistent
     const subDir = entityType === "listing" ? "listings" : entityType === "blog" ? "blogs" : "misc";
-    const filePath = `/uploads/${subDir}/${req.file.filename}`;
+    const absoluteDir = path.join(process.cwd(), "uploads", subDir);
     
     try {
-      // Ensure directory exists (useful for VPS)
-      const absoluteDir = path.join(process.cwd(), "uploads", subDir);
       await fs.mkdir(absoluteDir, { recursive: true });
 
-      const mediaItem = await storage.createMedia({
-        entityType,
-        entityId: entityId ? parseInt(entityId) : null,
-        filePath,
-        sortOrder: 0,
-        uploadedBy: (req.user as any).id
-      });
-      
-      // Double check that the file exists on disk where we think it is
-      const absolutePath = path.join(process.cwd(), filePath);
-      try {
-        await fs.access(absolutePath);
-        log(`Upload confirmed: File exists at ${absolutePath}`);
-      } catch (err) {
-        log(`CRITICAL: Uploaded file missing at ${absolutePath}. Check multer destination/filename logic.`, "error");
+      const mediaItems = [];
+      for (const file of files) {
+        const filePath = `/uploads/${subDir}/${file.filename}`;
+        
+        const mediaItem = await storage.createMedia({
+          entityType,
+          entityId: entityId ? parseInt(entityId) : null,
+          filePath,
+          sortOrder: 0,
+          uploadedBy: (req.user as any).id
+        });
+        
+        mediaItems.push(mediaItem);
+
+        // Double check that the file exists on disk
+        const absolutePath = path.join(process.cwd(), filePath);
+        try {
+          await fs.access(absolutePath);
+        } catch (err) {
+          log(`CRITICAL: Uploaded file missing at ${absolutePath}`, "error");
+        }
       }
       
-      res.json(mediaItem);
+      res.json(mediaItems);
     } catch (err: any) {
       log(`Database error during upload: ${err.message}`, "error");
       res.status(500).json({ message: `Database error: ${err.message}` });
