@@ -10,12 +10,13 @@ import bcrypt from "bcryptjs";
 import { insertUserSchema } from "@shared/schema";
 import multer from "multer";
 import { sendAdminAlert } from "./email";
+import { log } from "./index";
 
 const storage_config = multer.diskStorage({
   destination: async (req, file, cb) => {
     const { entityType } = req.body;
     const subDir = entityType === "listing" ? "listings" : entityType === "blog" ? "blogs" : "";
-    const uploadDir = path.join("uploads", subDir);
+    const uploadDir = path.resolve(process.cwd(), "uploads", subDir);
     try {
       await fs.mkdir(uploadDir, { recursive: true });
       cb(null, uploadDir);
@@ -24,7 +25,7 @@ const storage_config = multer.diskStorage({
     }
   },
   filename: (req, file, cb) => {
-    cb(null, file.originalname);
+    cb(null, `${Date.now()}-${file.originalname}`);
   }
 });
 
@@ -44,7 +45,9 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   // Serve uploads statically
-  app.use("/uploads", express.static("uploads"));
+  const absoluteUploadsPath = path.resolve(process.cwd(), "uploads");
+  app.use("/uploads", express.static(absoluteUploadsPath));
+  log(`Resolved absolute uploads path: ${absoluteUploadsPath}`);
 
   // Media Admin Routes
   app.post("/api/admin/upload", requireAdmin, upload.single("image"), async (req, res) => {

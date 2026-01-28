@@ -4,6 +4,7 @@ import { setupAuth } from "./auth";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { seed } from "./seed";
+import path from "path";
 
 const app = express();
 const httpServer = createServer(app);
@@ -51,6 +52,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  log(`Starting server in ${process.env.NODE_ENV} mode`);
+  log(`Current working directory: ${process.cwd()}`);
+  
   await seed();
   setupAuth(app);
   await registerRoutes(app);
