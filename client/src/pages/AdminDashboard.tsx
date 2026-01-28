@@ -122,7 +122,19 @@ export default function AdminDashboard() {
   async function handleImageUpload(file: File, form: any) {
     setIsUploading(true);
     try {
-      const { url } = await uploadMutation.mutateAsync(file);
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("entityType", "blog");
+      if (editingBlog) {
+        formData.append("entityId", editingBlog.id.toString());
+      }
+      const { url } = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      }).then(res => {
+        if (!res.ok) throw new Error("Upload failed");
+        return res.json();
+      });
       form.setValue("image", url);
       toast({ title: "Success", description: "Image uploaded successfully" });
     } catch (err) {
@@ -804,6 +816,10 @@ export default function AdminDashboard() {
                                         try {
                                           const formData = new FormData();
                                           formData.append("image", file);
+                                          formData.append("entityType", "listing");
+                                          if (editingListing) {
+                                            formData.append("entityId", editingListing.id.toString());
+                                          }
                                           const res = await fetch("/api/admin/upload", {
                                             method: "POST",
                                             body: formData,
