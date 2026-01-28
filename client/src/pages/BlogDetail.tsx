@@ -19,6 +19,16 @@ export default function BlogDetail() {
     }
   });
 
+  const { data: media = [] } = useQuery<any[]>({
+    queryKey: ["/api/public/media", "blog", post?.id],
+    enabled: !!post,
+    queryFn: async () => {
+      const res = await fetch(`/api/admin/media/blog/${post!.id}`);
+      if (!res.ok) return [];
+      return res.json();
+    }
+  });
+
   if (isLoading) {
     return (
       <Layout>
@@ -41,16 +51,6 @@ export default function BlogDetail() {
       </Layout>
     );
   }
-
-  const { data: media = [] } = useQuery<any[]>({
-    queryKey: ["/api/public/media", "blog", post?.id],
-    enabled: !!post,
-    queryFn: async () => {
-      const res = await fetch(`/api/admin/media/blog/${post.id}`);
-      if (!res.ok) return [];
-      return res.json();
-    }
-  });
 
   return (
     <Layout>
