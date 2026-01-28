@@ -15,23 +15,10 @@ import { log } from "./index";
 const storage_config = multer.diskStorage({
   destination: async (req, file, cb) => {
     try {
-      const { entityType } = req.body;
-      const subDir = entityType === "listing" ? "listings" : entityType === "blog" ? "blogs" : "misc";
-      const uploadDir = path.join(process.cwd(), "uploads", subDir);
+      const uploadDir = path.join(process.cwd(), "uploads");
       
       // Ensure directory exists with recursive mkdir
       await fs.mkdir(uploadDir, { recursive: true });
-      
-      // Verify write access by attempting to create a temporary file
-      const testFile = path.join(uploadDir, `.write-test-${Date.now()}`);
-      try {
-        await fs.writeFile(testFile, "");
-        await fs.unlink(testFile);
-      } catch (writeErr: any) {
-        log(`Permission check failed for ${uploadDir}: ${writeErr}`, "error");
-        return cb(new Error(`Server storage permission error: ${writeErr.message}`), uploadDir);
-      }
-      
       cb(null, uploadDir);
     } catch (err: any) {
       log(`Upload directory setup error: ${err.message}`, "error");
@@ -99,15 +86,11 @@ export async function registerRoutes(
     const { entityType, entityId } = req.body;
     if (!entityType) return res.status(400).json({ message: "entityType is required" });
 
-    const subDir = entityType === "listing" ? "listings" : entityType === "blog" ? "blogs" : "misc";
-    const absoluteDir = path.join(process.cwd(), "uploads", subDir);
-    
     try {
-      await fs.mkdir(absoluteDir, { recursive: true });
-
       const mediaItems = [];
       for (const file of files) {
-        const filePath = `/uploads/${subDir}/${file.filename}`;
+        // Use the filename directly from multer
+        const filePath = `/uploads/${file.filename}`;
         
         const mediaItem = await storage.createMedia({
           entityType,
@@ -118,14 +101,6 @@ export async function registerRoutes(
         });
         
         mediaItems.push(mediaItem);
-
-        // Double check that the file exists on disk
-        const absolutePath = path.join(process.cwd(), filePath);
-        try {
-          await fs.access(absolutePath);
-        } catch (err) {
-          log(`CRITICAL: Uploaded file missing at ${absolutePath}`, "error");
-        }
       }
       
       res.json(mediaItems);
