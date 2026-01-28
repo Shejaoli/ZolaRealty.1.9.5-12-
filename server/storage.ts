@@ -9,6 +9,32 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { desc, eq, and } from "drizzle-orm";
+import fs from "fs/promises";
+import path from "path";
+
+const DATA_DIR = path.join(process.cwd(), "data");
+
+async function ensureDataDir() {
+  try {
+    await fs.access(DATA_DIR);
+  } catch {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+  }
+}
+
+async function writeToFile(filename: string, data: any) {
+  await ensureDataDir();
+  await fs.writeFile(path.join(DATA_DIR, filename), JSON.stringify(data, null, 2));
+}
+
+async function readFromFile(filename: string) {
+  try {
+    const content = await fs.readFile(path.join(DATA_DIR, filename), "utf-8");
+    return JSON.parse(content);
+  } catch {
+    return [];
+  }
+}
 
 export interface IStorage {
   // Users
@@ -110,6 +136,11 @@ export class DatabaseStorage implements IStorage {
 
   async createListing(insertListing: InsertListing): Promise<Listing> {
     const [listing] = await db.insert(listings).values(insertListing as any).returning();
+    
+    // Persist to JSON for cloning/remixing
+    const allListings = await db.select().from(listings);
+    await writeToFile("listings.json", allListings);
+    
     return listing;
   }
 
@@ -120,6 +151,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(listings.id, id))
       .returning();
     if (!listing) throw new Error("Listing not found");
+    
+    // Persist to JSON
+    const allListings = await db.select().from(listings);
+    await writeToFile("listings.json", allListings);
+    
     return listing;
   }
 
@@ -170,6 +206,11 @@ export class DatabaseStorage implements IStorage {
 
   async createBlog(insertBlog: InsertBlog): Promise<Blog> {
     const [blog] = await db.insert(blogs).values(insertBlog as any).returning();
+    
+    // Persist to JSON
+    const allBlogs = await db.select().from(blogs);
+    await writeToFile("blogs.json", allBlogs);
+    
     return blog;
   }
 
@@ -180,6 +221,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(blogs.id, id))
       .returning();
     if (!blog) throw new Error("Blog not found");
+    
+    // Persist to JSON
+    const allBlogs = await db.select().from(blogs);
+    await writeToFile("blogs.json", allBlogs);
+    
     return blog;
   }
 
