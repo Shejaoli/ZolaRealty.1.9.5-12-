@@ -125,10 +125,16 @@ export default function AdminDashboard() {
     try {
       const formData = new FormData();
       Array.from(files).forEach(file => formData.append("images", file));
-      formData.append("entityType", "blog");
-      if (editingBlog) {
+      
+      const entityType = form === listingForm ? "listing" : "blog";
+      formData.append("entityType", entityType);
+      
+      if (entityType === "blog" && editingBlog) {
         formData.append("entityId", editingBlog.id.toString());
+      } else if (entityType === "listing" && editingListing) {
+        formData.append("entityId", editingListing.id.toString());
       }
+
       const res = await fetch("/api/admin/upload", {
         method: "POST",
         body: formData,
@@ -136,10 +142,18 @@ export default function AdminDashboard() {
       if (!res.ok) throw new Error("Upload failed");
       const mediaItems = await res.json();
       
-      // If single image expected (like blog cover), take first
       if (mediaItems.length > 0) {
-        const url = mediaItems[0].filePath;
-        form.setValue("image", url);
+        if (entityType === "listing") {
+          const newUrls = mediaItems.map((m: any) => m.filePath);
+          setListingImages(prev => [...prev, ...newUrls]);
+          // Also set the main image if none exists
+          if (!form.getValues("image")) {
+            form.setValue("image", newUrls[0]);
+          }
+        } else {
+          const url = mediaItems[0].filePath;
+          form.setValue("image", url);
+        }
         toast({ title: "Success", description: `${mediaItems.length} image(s) uploaded successfully` });
       }
     } catch (err) {
@@ -814,33 +828,10 @@ export default function AdminDashboard() {
                                     ref={listingFileRef}
                                     className="hidden" 
                                     accept="image/*"
-                                    onChange={async (e) => {
-                                      const file = e.target.files?.[0];
-                                      if (file) {
-                                        setIsUploading(true);
-                                        try {
-                                          const formData = new FormData();
-                                          formData.append("entityType", "listing");
-                                          if (editingListing) {
-                                            formData.append("entityId", editingListing.id.toString());
-                                          }
-                                          formData.append("image", file);
-                                          const res = await fetch("/api/admin/upload", {
-                                            method: "POST",
-                                            body: formData,
-                                          });
-                                          if (!res.ok) throw new Error("Upload failed");
-                                          const mediaItem = await res.json();
-                                          const url = mediaItem.filePath;
-                                          setListingImages(prev => [...prev, url]);
-                                          if (!field.value) field.onChange(url);
-                                          toast({ title: "Success", description: "Image added to gallery" });
-                                        } catch (err) {
-                                          toast({ title: "Upload failed", variant: "destructive" });
-                                        } finally {
-                                          setIsUploading(false);
-                                        }
-                                      }
+                                    multiple
+                                    onChange={(e) => {
+                                      const files = e.target.files;
+                                      if (files) handleImageUpload(files, listingForm);
                                     }}
                                   />
                                 </div>
