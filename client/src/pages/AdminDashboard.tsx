@@ -128,13 +128,13 @@ export default function AdminDashboard() {
       if (editingBlog) {
         formData.append("entityId", editingBlog.id.toString());
       }
-      const { url } = await fetch("/api/admin/upload", {
+      const res = await fetch("/api/admin/upload", {
         method: "POST",
         body: formData,
-      }).then(res => {
-        if (!res.ok) throw new Error("Upload failed");
-        return res.json();
       });
+      if (!res.ok) throw new Error("Upload failed");
+      const mediaItem = await res.json();
+      const url = mediaItem.filePath;
       form.setValue("image", url);
       toast({ title: "Success", description: "Image uploaded successfully" });
     } catch (err) {
@@ -825,7 +825,8 @@ export default function AdminDashboard() {
                                             body: formData,
                                           });
                                           if (!res.ok) throw new Error("Upload failed");
-                                          const { url } = await res.json();
+                                          const mediaItem = await res.json();
+                                          const url = mediaItem.filePath;
                                           setListingImages(prev => [...prev, url]);
                                           if (!field.value) field.onChange(url);
                                           toast({ title: "Success", description: "Image added to gallery" });
@@ -843,7 +844,7 @@ export default function AdminDashboard() {
                                   <div className="grid grid-cols-3 gap-4">
                                     {listingImages.map((url, idx) => (
                                       <div key={idx} className="relative group aspect-video rounded-md overflow-hidden border">
-                                        <img src={url} alt="Gallery" className="w-full h-full object-cover" />
+                                        <img src={url} alt="" className="w-full h-full object-cover" />
                                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                           <Button 
                                             type="button" 
